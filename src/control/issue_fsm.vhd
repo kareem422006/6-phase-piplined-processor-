@@ -55,7 +55,7 @@ begin
     end if;
   end process;
 
-  p_comb: process (all)
+  p_comb: process (state, eff_valid, id_stall, freeze, is_hlt, is_ret, is_int, is_2w, swap_state, ret_wb_load, vec_pc_load)
   begin
     next_state <= state;
     wait_imm <= '0';

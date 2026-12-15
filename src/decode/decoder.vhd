@@ -24,7 +24,7 @@ end entity;
 
 architecture rtl of decoder is
 begin
-  p_dec: process (all)
+  p_dec: process (opcode, swap_state, hwint_inject)
     variable x1  : std_logic_vector(6 downto 0);
     variable x2  : std_logic_vector(15 downto 0);
     variable mc  : std_logic_vector(3 downto 0);

@@ -29,7 +29,7 @@ begin
     end if;
   end process;
 
-  p_comb: process (all)
+  p_comb: process (state, swap_in, swap_adv, taken)
   begin
     next_state <= state;
     swap_state <= '0';

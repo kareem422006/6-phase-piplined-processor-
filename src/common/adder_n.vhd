@@ -17,9 +17,11 @@ entity adder_n is
 end entity;
 
 architecture rtl of adder_n is
+  signal cin_u   : unsigned(0 downto 0);
   signal ext_sum : unsigned(W downto 0);
 begin
-  ext_sum <= ('0' & unsigned(a)) + ('0' & unsigned(b)) + ("" & cin);
-  sum     <= std_logic_vector(ext_sum(W - 1 downto 0));
-  cout    <= ext_sum(W);
+  cin_u(0) <= cin;
+  ext_sum  <= ('0' & unsigned(a)) + ('0' & unsigned(b)) + cin_u;
+  sum      <= std_logic_vector(ext_sum(W - 1 downto 0));
+  cout     <= ext_sum(W);
 end architecture;

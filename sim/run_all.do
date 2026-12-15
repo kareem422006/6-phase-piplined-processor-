@@ -11,7 +11,7 @@ close $fp
 foreach f $files {
   set f [string trim $f]
   if {$f ne ""} {
-    vcom -2008 $f
+    vcom -93 $f
   }
 }
 

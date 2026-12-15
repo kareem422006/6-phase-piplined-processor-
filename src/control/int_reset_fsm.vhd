@@ -54,7 +54,7 @@ begin
     end if;
   end process;
 
-  p_comb: process (all)
+  p_comb: process (state, rst_sync, soft_int_en, intr_pending, safe_for_hwint, pipe_empty)
   begin
     next_state <= state;
     reset_clr <= '0';

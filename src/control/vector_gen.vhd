@@ -12,7 +12,7 @@ end entity;
 
 architecture rtl of vector_gen is
 begin
-  p_vec: process (all)
+  p_vec: process (vec_type, saved_idx)
   begin
     case vec_type is
       when VEC_RST =>

@@ -57,8 +57,6 @@ begin
     variable l       : line;
     variable kw      : string(1 to 16);
     variable kw_len  : natural;
-    variable ch      : character;
-    variable good    : boolean;
     variable v_hex32 : std_logic_vector(31 downto 0);
     variable v_hex4  : std_logic_vector(3 downto 0);
     variable v_int1  : integer;
@@ -86,8 +84,48 @@ begin
     variable halted_seen : boolean;
     variable settle_cnt  : natural;
     variable rst_cnt     : natural;
+    variable total_cyc   : natural := 0;
 
-    procedure read_token(variable ln : inout line; variable tok : out string; variable tlen : out natural) is
+    -- VHDL-1993 replacement for hexread() (std_logic_textio is not standard 1993)
+    function hex_val(c : character) return integer is
+    begin
+      case c is
+        when '0' to '9' => return character'pos(c) - character'pos('0');
+        when 'a' to 'f' => return character'pos(c) - character'pos('a') + 10;
+        when 'A' to 'F' => return character'pos(c) - character'pos('A') + 10;
+        when others     => return - 1;
+      end case;
+    end function;
+
+    procedure hexread(variable ln : inout line; variable v : out std_logic_vector) is
+      variable c   : character;
+      variable ok  : boolean;
+      variable nib : integer;
+      variable n   : natural := 0;
+      variable acc : std_logic_vector(v'length - 1 downto 0) := (others => '0');
+    begin
+      loop
+        exit when ln'length = 0;
+        read(ln, c, ok);
+        exit when not ok;
+        nib := hex_val(c);
+        if nib >= 0 then
+          if acc'length > 4 then
+            acc := acc(acc'high - 4 downto 0) & std_logic_vector(to_unsigned(nib, 4));
+          else
+            acc := std_logic_vector(to_unsigned(nib, 4));
+          end if;
+          n := n + 1;
+        elsif n > 0 then
+          exit;
+        elsif c /= ' ' and c /= ht and c /= cr then
+          exit;
+        end if;
+      end loop;
+      v := acc;
+    end procedure;
+
+    procedure read_token(variable ln : inout line; variable tok : out string; variable tlen : inout natural) is
       variable c  : character;
       variable ok : boolean;
     begin
@@ -99,7 +137,7 @@ begin
         exit when ln'length = 0;
         read(ln, c, ok);
         exit when not ok;
-        if c /= ' ' and c /= ht then
+        if c /= ' ' and c /= ht and c /= cr then
           tlen := tlen + 1;
           if tlen <= tok'length then
             tok(tlen) := c;
@@ -110,13 +148,46 @@ begin
       loop
         exit when ln'length = 0;
         read(ln, c, ok);
-        exit when not ok or c = ' ' or c = ht;
+        exit when not ok or c = ' ' or c = ht or c = cr;
         tlen := tlen + 1;
         if tlen <= tok'length then
           tok(tlen) := c;
         end if;
       end loop;
     end procedure;
+
+    -- VHDL-1993 replacement for the VHDL-2008 to_hstring()
+    function hex_str(v : std_logic_vector) return string is
+      constant NIB   : natural := (v'length + 3) / 4;
+      variable padded : std_logic_vector(NIB * 4 - 1 downto 0) := (others => '0');
+      variable res    : string(1 to NIB);
+      variable nibble : std_logic_vector(3 downto 0);
+    begin
+      padded(v'length - 1 downto 0) := v;
+      for i in 0 to NIB - 1 loop
+        nibble := padded(NIB * 4 - 1 - i * 4 downto NIB * 4 - 4 - i * 4);
+        case nibble is
+          when "0000" => res(i + 1) := '0';
+          when "0001" => res(i + 1) := '1';
+          when "0010" => res(i + 1) := '2';
+          when "0011" => res(i + 1) := '3';
+          when "0100" => res(i + 1) := '4';
+          when "0101" => res(i + 1) := '5';
+          when "0110" => res(i + 1) := '6';
+          when "0111" => res(i + 1) := '7';
+          when "1000" => res(i + 1) := '8';
+          when "1001" => res(i + 1) := '9';
+          when "1010" => res(i + 1) := 'A';
+          when "1011" => res(i + 1) := 'B';
+          when "1100" => res(i + 1) := 'C';
+          when "1101" => res(i + 1) := 'D';
+          when "1110" => res(i + 1) := 'E';
+          when "1111" => res(i + 1) := 'F';
+          when others => res(i + 1) := 'X';
+        end case;
+      end loop;
+      return res;
+    end function;
 
     procedure check(cond : boolean; msg : string) is
     begin
@@ -146,7 +217,7 @@ begin
       elsif kw(1 to kw_len) = "NAME" then
         null;
       elsif kw(1 to kw_len) = "IN_PORT" then
-        hread(l, v_hex32);
+        hexread(l, v_hex32);
         exp_in_port := v_hex32;
       elsif kw(1 to kw_len) = "INTR" then
         read(l, v_int1);
@@ -161,7 +232,7 @@ begin
         rst_cycle := v_int1;
       elsif kw(1 to kw_len) = "OUT" then
         read(l, v_int1);
-        hread(l, v_hex32);
+        hexread(l, v_hex32);
         if not in_run2 then
           out_run1(n_out1) := v_hex32;
           n_out1 := n_out1 + 1;
@@ -172,10 +243,10 @@ begin
       elsif kw(1 to kw_len) = "RESET" then
         in_run2 := true;
       elsif kw(1 to kw_len) = "FINAL_SP" then
-        hread(l, v_hex32);
+        hexread(l, v_hex32);
         final_sp := v_hex32;
       elsif kw(1 to kw_len) = "FINAL_CCR" then
-        hread(l, v_hex4);
+        hexread(l, v_hex4);
         final_ccr := v_hex4;
       elsif kw(1 to kw_len) = "END" then
         exit;
@@ -225,7 +296,7 @@ begin
       if v_out_en = '1' then
         if out_idx < n_out1 then
           check(out_port = out_run1(out_idx),
-                "Run1 OUT #" & integer'image(out_idx) & " mismatch: got " & to_hstring(out_port) & " exp " & to_hstring(out_run1(out_idx)));
+                "Run1 OUT #" & integer'image(out_idx) & " mismatch: got " & hex_str(out_port) & " exp " & hex_str(out_run1(out_idx)));
         else
           check(false, "Run1 unexpected extra OUT #" & integer'image(out_idx));
         end if;
@@ -247,6 +318,7 @@ begin
       wait until falling_edge(clk);
     end loop;
 
+    total_cyc := cyc;
     check(halted_seen, "Run1 did not halt within watchdog");
     check(out_idx = n_out1, "Run1 OUT count mismatch");
 
@@ -266,7 +338,7 @@ begin
         if v_out_en = '1' then
           if out_idx < n_out2 then
             check(out_port = out_run2(out_idx),
-                  "Run2 OUT #" & integer'image(out_idx) & " mismatch");
+                  "Run2 OUT #" & integer'image(out_idx) & " mismatch: got " & hex_str(out_port) & " exp " & hex_str(out_run2(out_idx)));
           else
             check(false, "Run2 unexpected extra OUT #" & integer'image(out_idx));
           end if;
@@ -286,13 +358,15 @@ begin
         wait until falling_edge(clk);
       end loop;
 
+      total_cyc := total_cyc + cyc;
       check(halted_seen, "Run2 did not halt within watchdog");
       check(out_idx = n_out2, "Run2 OUT count mismatch");
     end if;
 
-    check(dbg_sp = final_sp, "FINAL_SP mismatch: got " & to_hstring(dbg_sp) & " exp " & to_hstring(final_sp));
-    check(dbg_ccr = final_ccr, "FINAL_CCR mismatch: got " & to_hstring(dbg_ccr) & " exp " & to_hstring(final_ccr));
+    check(dbg_sp = final_sp, "FINAL_SP mismatch: got " & hex_str(dbg_sp) & " exp " & hex_str(final_sp));
+    check(dbg_ccr = final_ccr, "FINAL_CCR mismatch: got " & hex_str(dbg_ccr) & " exp " & hex_str(final_ccr));
 
+    report "TB_CYCLES " & integer'image(total_cyc) severity note;
     if errors = 0 then
       report "TB_RESULT processor PASS" severity note;
     else

@@ -4,10 +4,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "=== [1/5] Compiling all VHDL-2008 sources and testbenches ==="
+echo "=== [1/5] Compiling all VHDL-1993 sources and testbenches ==="
 while IFS= read -r f; do
   [ -z "$f" ] && continue
-  ghdl -a --std=08 "$f"
+  ghdl -a --std=93 "$f"
 done < sim/compile_order.txt
 
 echo "=== [2/5] Running all 34 unit testbenches ==="
@@ -22,8 +22,8 @@ UNIT_TBS=(
 )
 for tb in "${UNIT_TBS[@]}"; do
   ent="${tb#tb_}"
-  ghdl -e --std=08 "$tb"
-  out="$(ghdl -r --std=08 "$tb" 2>&1)"
+  ghdl -e --std=93 "$tb"
+  out="$(ghdl -r --std=93 "$tb" 2>&1)"
   echo "$out" | grep "TB_RESULT"
   echo "$out" | grep -q "TB_RESULT ${ent} PASS"
 done
@@ -38,14 +38,14 @@ for asm_file in asm/programs/P*.asm; do
 done
 
 echo "=== [4/5] Running tb_processor on P01..P20 ==="
-ghdl -e --std=08 tb_processor
+ghdl -e --std=93 tb_processor
 for mem_file in asm/mem/P*.mem; do
   base="$(basename "$mem_file" .mem)"
-  out="$(ghdl -r --std=08 tb_processor -gPROG_MEM="asm/mem/${base}.mem" -gPROG_EXP="asm/exp/${base}.exp" 2>&1)"
+  out="$(ghdl -r --std=93 tb_processor -gPROG_MEM="asm/mem/${base}.mem" -gPROG_EXP="asm/exp/${base}.exp" 2>&1)"
   echo "$base: $(echo "$out" | grep "TB_RESULT")"
   echo "$out" | grep -q "TB_RESULT processor PASS"
 done
 
 echo "=== [5/5] Running GHDL synthesis check on processor ==="
-ghdl --synth --std=08 processor > /dev/null
+ghdl --synth --std=93 processor > /dev/null
 echo "ALL_REGRESSION_PASS"

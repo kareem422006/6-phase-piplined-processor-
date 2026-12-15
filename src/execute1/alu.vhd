@@ -17,7 +17,7 @@ end entity;
 
 architecture rtl of alu is
 begin
-  p_alu: process (all)
+  p_alu: process (a, b, alu_func)
     variable tmp33 : unsigned(32 downto 0);
     variable shamt : natural range 0 to 31;
     variable res_v : std_logic_vector(31 downto 0);
