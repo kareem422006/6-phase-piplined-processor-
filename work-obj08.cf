@@ -1,3 +1,213 @@
 v 4
-file . "src/pkg/proc_pkg.vhd" "f47786f19d9845f1c135d0221a8ece79cfe089dc" "20261214213618.517":
-  package proc_pkg at 1( 0) + 0 on 11;
+file . "tb/top/tb_processor.vhd" "3863ac296ec03538b3d0046ae6c1792c66a637c2" "20261214234417.087":
+  entity tb_processor at 1( 0) + 0 on 316;
+  architecture tb of tb_processor at 14( 286) + 0 on 317;
+file . "tb/memwb/tb_wb_stage.vhd" "9b4cd50d384aa2d4b9547c1574a0b14dc5feb18f" "20261214234417.065":
+  entity tb_wb_stage at 1( 0) + 0 on 314;
+  architecture tb of tb_wb_stage at 8( 114) + 0 on 315;
+file . "src/memwb/wb_stage.vhd" "82ebceafff545dc5e1067aab7fefcde7db98be20" "20261214234416.029":
+  entity wb_stage at 1( 0) + 0 on 244;
+  architecture rtl of wb_stage at 21( 583) + 0 on 245;
+file . "tb/execute1/tb_ex1_stage.vhd" "32ac2a64209fa9cecbec234a146f95167a141478" "20261214234416.820":
+  entity tb_ex1_stage at 1( 0) + 0 on 298;
+  architecture tb of tb_ex1_stage at 8( 116) + 0 on 299;
+file . "src/execute1/ex1_stage.vhd" "12a900a125387e453a50c377469040b1de604923" "20261214234415.712":
+  entity ex1_stage at 1( 0) + 0 on 228;
+  architecture rtl of ex1_stage at 25( 885) + 0 on 229;
+file . "tb/control/tb_vector_gen.vhd" "988152e9458832224ed58ce25f6586a802632fc7" "20261214234416.676":
+  entity tb_vector_gen at 1( 0) + 0 on 288;
+  architecture tb of tb_vector_gen at 8( 118) + 0 on 289;
+file . "src/control/vector_gen.vhd" "9d8e68c3ca7fefa106dab84d0387e381884f14b1" "20261214234415.572":
+  entity vector_gen at 1( 0) + 0 on 218;
+  architecture rtl of vector_gen at 13( 257) + 0 on 219;
+file . "tb/control/tb_int_reset_fsm.vhd" "f2de54d770e64f2ff41c305d91f2574a1f8fe97e" "20261214234416.655":
+  entity tb_int_reset_fsm at 1( 0) + 0 on 286;
+  architecture tb of tb_int_reset_fsm at 8( 124) + 0 on 287;
+file . "src/control/int_reset_fsm.vhd" "7c92bc4a19589a3ffc47731e771467a7848639a4" "20261214234415.541":
+  entity int_reset_fsm at 1( 0) + 0 on 216;
+  architecture rtl of int_reset_fsm at 27( 762) + 0 on 217;
+file . "tb/control/tb_issue_fsm.vhd" "eb5e6febf030ca7684e66be375446a9a770f0194" "20261214234416.578":
+  entity tb_issue_fsm at 1( 0) + 0 on 282;
+  architecture tb of tb_issue_fsm at 8( 116) + 0 on 283;
+file . "src/control/issue_fsm.vhd" "693093093c977e837dedd4702c5358125a75cbfa" "20261214234415.486":
+  entity issue_fsm at 1( 0) + 0 on 212;
+  architecture rtl of issue_fsm at 29( 750) + 0 on 213;
+file . "tb/execute2/tb_ea_adder.vhd" "4df5c3501709ad20bbad144f7258ce5336ed41ad" "20261214234416.964":
+  entity tb_ea_adder at 1( 0) + 0 on 306;
+  architecture tb of tb_ea_adder at 8( 114) + 0 on 307;
+file . "src/execute2/ea_adder.vhd" "db28625c4f71ea03c8d76bca3b72266a341066e8" "20261214234415.841":
+  entity ea_adder at 1( 0) + 0 on 236;
+  architecture rtl of ea_adder at 19( 526) + 0 on 237;
+file . "tb/execute2/tb_ccr_unit.vhd" "fd56abfb2a3b215cb714af0ff017018a27bcef30" "20261214234416.892":
+  entity tb_ccr_unit at 1( 0) + 0 on 302;
+  architecture tb of tb_ccr_unit at 8( 114) + 0 on 303;
+file . "src/execute2/ccr_unit.vhd" "f15f2ab706a31f4bbb50da219b5c0b1993bfda6d" "20261214234415.760":
+  entity ccr_unit at 1( 0) + 0 on 232;
+  architecture rtl of ccr_unit at 23( 626) + 0 on 233;
+file . "tb/execute1/tb_alu.vhd" "26857f83f4aaedfb3312bb711f1d0d9f65de4791" "20261214234416.762":
+  entity tb_alu at 1( 0) + 0 on 294;
+  architecture tb of tb_alu at 8( 104) + 0 on 295;
+file . "src/execute1/alu.vhd" "98e592afe78f157f717e44a77a0ae541570e9561" "20261214234415.645":
+  entity alu at 1( 0) + 0 on 224;
+  architecture rtl of alu at 18( 426) + 0 on 225;
+file . "tb/decode/tb_sign_zero_ext.vhd" "ef43b2504ac97e89f0e34788a7ff7e92fe496150" "20261214234416.466":
+  entity tb_sign_zero_ext at 1( 0) + 0 on 274;
+  architecture tb of tb_sign_zero_ext at 8( 124) + 0 on 275;
+file . "src/decode/sign_zero_ext.vhd" "d4507de965ddc70d259cd7fd660cf8b30526b716" "20261214234415.392":
+  entity sign_zero_ext at 1( 0) + 0 on 204;
+  architecture rtl of sign_zero_ext at 13( 255) + 0 on 205;
+file . "tb/decode/tb_decoder.vhd" "9d673cffede72d4ed0e1011fc49976ca455f8642" "20261214234416.402":
+  entity tb_decoder at 1( 0) + 0 on 270;
+  architecture tb of tb_decoder at 8( 112) + 0 on 271;
+file . "src/decode/decoder.vhd" "93cb80dd608654aa59b7e4e20b2b448d739e5a70" "20261214234415.337":
+  entity decoder at 1( 0) + 0 on 200;
+  architecture rtl of decoder at 25( 725) + 0 on 201;
+file . "tb/memwb/tb_mem_wb_reg.vhd" "c8f5c7fd664e52243df9c48570ea60987e00b1e4" "20261214234417.037":
+  entity tb_mem_wb_reg at 1( 0) + 0 on 312;
+  architecture tb of tb_mem_wb_reg at 8( 118) + 0 on 313;
+file . "src/memwb/mem_wb_reg.vhd" "b119574b2e50c927b1598d99f5e85d2653a3325d" "20261214234415.985":
+  entity mem_wb_reg at 1( 0) + 0 on 242;
+  architecture rtl of mem_wb_reg at 20( 571) + 0 on 243;
+file . "tb/execute1/tb_ex1_ex2_reg.vhd" "aa7588add9107afffe303c7d5c380b3a1b13b258" "20261214234416.788":
+  entity tb_ex1_ex2_reg at 1( 0) + 0 on 296;
+  architecture tb of tb_ex1_ex2_reg at 8( 120) + 0 on 297;
+file . "src/execute1/ex1_ex2_reg.vhd" "be24fc1263b2d83a65597728ba87c37858580dcb" "20261214234415.677":
+  entity ex1_ex2_reg at 1( 0) + 0 on 226;
+  architecture rtl of ex1_ex2_reg at 39( 1456) + 0 on 227;
+file . "tb/decode/tb_ctrl_flush.vhd" "a165001a11fff63aa791312bf2b1a28ff96a0959" "20261214234416.488":
+  entity tb_ctrl_flush at 1( 0) + 0 on 276;
+  architecture tb of tb_ctrl_flush at 8( 118) + 0 on 277;
+file . "src/decode/ctrl_flush.vhd" "e8d7ae350099bcedc4c5fc78352bd62aad22811d" "20261214234415.418":
+  entity ctrl_flush at 1( 0) + 0 on 206;
+  architecture rtl of ctrl_flush at 25( 789) + 0 on 207;
+file . "tb/fetch/tb_ram_addr_mux.vhd" "2b68390e6adf7c96e61d3893ecc2f0745df9f278" "20261214234416.305":
+  entity tb_ram_addr_mux at 1( 0) + 0 on 264;
+  architecture tb of tb_ram_addr_mux at 8( 122) + 0 on 265;
+file . "src/fetch/ram_addr_mux.vhd" "e687b9cfec59ef5041e7e614b8d2d948df4700ed" "20261214234415.250":
+  entity ram_addr_mux at 1( 0) + 0 on 194;
+  architecture rtl of ram_addr_mux at 16( 389) + 0 on 195;
+file . "tb/fetch/tb_unified_ram.vhd" "ac9ec32ca3a5f3f9878c239eb6c100e69351bfec" "20261214234416.254":
+  entity tb_unified_ram at 1( 0) + 0 on 260;
+  architecture tb of tb_unified_ram at 8( 120) + 0 on 261;
+file . "src/fetch/unified_ram.vhd" "aef4425e261bee4391a07664631fe23f4c5693f8" "20261214234415.195":
+  entity unified_ram at 1( 0) + 0 on 190;
+  architecture rtl of unified_ram at 20( 414) + 0 on 191;
+file . "tb/common/tb_input_sync.vhd" "f9056e7e102305f9f16ef45f4825f913316b60c4" "20261214234416.199":
+  entity tb_input_sync at 1( 0) + 0 on 256;
+  architecture tb of tb_input_sync at 8( 118) + 0 on 257;
+file . "src/common/input_sync.vhd" "738d998c276f43c881e9be05ded3a5824a895a83" "20261214234415.140":
+  entity input_sync at 1( 0) + 0 on 186;
+  architecture rtl of input_sync at 16( 296) + 0 on 187;
+file . "tb/common/tb_adder_n.vhd" "4689762d344256965ea0bb20f212b10ef89ceb52" "20261214234416.174":
+  entity tb_adder_n at 1( 0) + 0 on 254;
+  architecture tb of tb_adder_n at 8( 112) + 0 on 255;
+file . "src/common/adder_n.vhd" "a01a2b896239f89f08f50dd7de5ffaab7fbf60fe" "20261214234415.092":
+  entity adder_n at 1( 0) + 0 on 184;
+  architecture rtl of adder_n at 19( 383) + 0 on 185;
+file . "tb/common/tb_mux4.vhd" "2a70ef1cab4d851f111fbfb28a8d2c13e6054cc2" "20261214234416.150":
+  entity tb_mux4 at 1( 0) + 0 on 252;
+  architecture tb of tb_mux4 at 8( 106) + 0 on 253;
+file . "src/common/mux4.vhd" "58a215615d515dc5bc96403abbf02f7b70392aa9" "20261214234415.061":
+  entity mux4 at 1( 0) + 0 on 182;
+  architecture rtl of mux4 at 19( 436) + 0 on 183;
+file . "tb/common/tb_reg_en.vhd" "b3535fadd41e13c1ea7de341b6624be7a85a93dd" "20261214234416.093":
+  entity tb_reg_en at 1( 0) + 0 on 248;
+  architecture tb of tb_reg_en at 8( 110) + 0 on 249;
+file . "src/common/reg_en.vhd" "5e29226b32b26d87b45b5cf3622177e3e62e97e8" "20261214234414.995":
+  entity reg_en at 1( 0) + 0 on 178;
+  architecture rtl of reg_en at 19( 400) + 0 on 179;
+file . "src/pkg/proc_pkg.vhd" "f47786f19d9845f1c135d0221a8ece79cfe089dc" "20261214234414.949":
+  package proc_pkg at 1( 0) + 0 on 177;
+file . "src/common/mux2.vhd" "73dae66e0740532257393e860eaea268173a7b41" "20261214234415.024":
+  entity mux2 at 1( 0) + 0 on 180;
+  architecture rtl of mux2 at 17( 321) + 0 on 181;
+file . "tb/common/tb_mux2.vhd" "d5556ed553ba7c0351c474ce7294d05d3ec4b9fd" "20261214234416.125":
+  entity tb_mux2 at 1( 0) + 0 on 250;
+  architecture tb of tb_mux2 at 8( 106) + 0 on 251;
+file . "src/common/edge_detect.vhd" "fdd98ec77b46faba5ca5492d6f50dbe2a48dd55c" "20261214234415.171":
+  entity edge_detect at 1( 0) + 0 on 188;
+  architecture rtl of edge_detect at 14( 239) + 0 on 189;
+file . "tb/common/tb_edge_detect.vhd" "055fb0fb805201e3ae8fbca5d142ae77b7ba1b5a" "20261214234416.221":
+  entity tb_edge_detect at 1( 0) + 0 on 258;
+  architecture tb of tb_edge_detect at 8( 120) + 0 on 259;
+file . "src/fetch/pc_unit.vhd" "e7b240e84eca3f53774e7fd234e0a3645aa48c8c" "20261214234415.223":
+  entity pc_unit at 1( 0) + 0 on 192;
+  architecture rtl of pc_unit at 21( 565) + 0 on 193;
+file . "tb/fetch/tb_pc_unit.vhd" "d416ef16c5584ddbf088d19110f3ae91392c6817" "20261214234416.281":
+  entity tb_pc_unit at 1( 0) + 0 on 262;
+  architecture tb of tb_pc_unit at 8( 112) + 0 on 263;
+file . "src/fetch/if_id_reg.vhd" "4d3614c9dd05f808339fc6072969de2d84718f28" "20261214234415.279":
+  entity if_id_reg at 1( 0) + 0 on 196;
+  architecture rtl of if_id_reg at 19( 460) + 0 on 197;
+file . "tb/fetch/tb_if_id_reg.vhd" "191485052f07f1794fa77f5438510d08d3cce443" "20261214234416.333":
+  entity tb_if_id_reg at 1( 0) + 0 on 266;
+  architecture tb of tb_if_id_reg at 8( 116) + 0 on 267;
+file . "src/decode/id_ex1_reg.vhd" "cf30ea8ad901712c8ac4d7c8bc02759d09ff5d15" "20261214234415.443":
+  entity id_ex1_reg at 1( 0) + 0 on 208;
+  architecture rtl of id_ex1_reg at 43( 1708) + 0 on 209;
+file . "tb/decode/tb_id_ex1_reg.vhd" "54374e959c39623a6f526db645222635b6fac777" "20261214234416.515":
+  entity tb_id_ex1_reg at 1( 0) + 0 on 278;
+  architecture tb of tb_id_ex1_reg at 8( 118) + 0 on 279;
+file . "src/execute2/ex2_mem_reg.vhd" "705619586d9afbd2861f34eba5d0a31206dab5ec" "20261214234415.904":
+  entity ex2_mem_reg at 1( 0) + 0 on 238;
+  architecture rtl of ex2_mem_reg at 28( 973) + 0 on 239;
+file . "tb/execute2/tb_ex2_mem_reg.vhd" "da4cc61f5423bf126d405531dbb3374a86e6795d" "20261214234416.988":
+  entity tb_ex2_mem_reg at 1( 0) + 0 on 308;
+  architecture tb of tb_ex2_mem_reg at 8( 120) + 0 on 309;
+file . "src/decode/dec_sel.vhd" "7521aa88d03289428f416b9b93ea872eb81c090c" "20261214234415.313":
+  entity dec_sel at 1( 0) + 0 on 198;
+  architecture rtl of dec_sel at 26( 766) + 0 on 199;
+file . "tb/decode/tb_dec_sel.vhd" "bb26d013c2ab7e4c461fa9caadb2e62936faffdb" "20261214234416.370":
+  entity tb_dec_sel at 1( 0) + 0 on 268;
+  architecture tb of tb_dec_sel at 8( 112) + 0 on 269;
+file . "src/decode/reg_file.vhd" "101c561c25c2bc0fdfe9dace9fca746eca6d5b47" "20261214234415.370":
+  entity reg_file at 1( 0) + 0 on 202;
+  architecture rtl of reg_file at 20( 525) + 0 on 203;
+file . "tb/decode/tb_reg_file.vhd" "ca9cbc68c53a8f51ad8c8bcbe50b06b94902104f" "20261214234416.439":
+  entity tb_reg_file at 1( 0) + 0 on 272;
+  architecture tb of tb_reg_file at 9( 140) + 0 on 273;
+file . "src/execute1/alu_ctrl.vhd" "bcdfb4e0d3157558c7f221e185863aec828eef05" "20261214234415.616":
+  entity alu_ctrl at 1( 0) + 0 on 222;
+  architecture rtl of alu_ctrl at 12( 219) + 0 on 223;
+file . "tb/execute1/tb_alu_ctrl.vhd" "30ce3a144394b133ad4109f76c817f668f219765" "20261214234416.738":
+  entity tb_alu_ctrl at 1( 0) + 0 on 292;
+  architecture tb of tb_alu_ctrl at 9( 140) + 0 on 293;
+file . "src/execute2/branch_unit.vhd" "dda33dec372766b81fbdd82e243bdee57aeee5f8" "20261214234415.738":
+  entity branch_unit at 1( 0) + 0 on 230;
+  architecture rtl of branch_unit at 17( 396) + 0 on 231;
+file . "tb/execute2/tb_branch_unit.vhd" "5f1f5be74db41e62b1c1a9051b731139f8b81564" "20261214234416.852":
+  entity tb_branch_unit at 1( 0) + 0 on 300;
+  architecture tb of tb_branch_unit at 8( 120) + 0 on 301;
+file . "src/execute2/sp_unit.vhd" "aa3c8c4d37e19e3f0e4a71d0390bfd3ee137f780" "20261214234415.799":
+  entity sp_unit at 1( 0) + 0 on 234;
+  architecture rtl of sp_unit at 17( 359) + 0 on 235;
+file . "tb/execute2/tb_sp_unit.vhd" "9c5a33b3705a9c2cdcdbdd271051071cab4013d3" "20261214234416.941":
+  entity tb_sp_unit at 1( 0) + 0 on 304;
+  architecture tb of tb_sp_unit at 8( 112) + 0 on 305;
+file . "src/control/hazard_unit.vhd" "37ffb3a6bad454bf3501ac4f250c473550a9c708" "20261214234415.463":
+  entity hazard_unit at 1( 0) + 0 on 210;
+  architecture rtl of hazard_unit at 46( 1499) + 0 on 211;
+file . "tb/control/tb_hazard_unit.vhd" "844f0dbe16459162b614e345c7a40158bf96dcf3" "20261214234416.542":
+  entity tb_hazard_unit at 1( 0) + 0 on 280;
+  architecture tb of tb_hazard_unit at 8( 120) + 0 on 281;
+file . "src/control/swap_sequencer.vhd" "d4980e5a93fa9d17536dbb7c51b9a12d1e1bb596" "20261214234415.519":
+  entity swap_sequencer at 1( 0) + 0 on 214;
+  architecture rtl of swap_sequencer at 16( 325) + 0 on 215;
+file . "tb/control/tb_swap_sequencer.vhd" "eae2c44091738410905ae27e1e7e7fadf2e79bc8" "20261214234416.619":
+  entity tb_swap_sequencer at 1( 0) + 0 on 284;
+  architecture tb of tb_swap_sequencer at 8( 126) + 0 on 285;
+file . "src/control/fwd_unit.vhd" "97973276b384d7cb65cc29d937d28a45013c83c9" "20261214234415.594":
+  entity fwd_unit at 1( 0) + 0 on 220;
+  architecture rtl of fwd_unit at 28( 920) + 0 on 221;
+file . "tb/control/tb_fwd_unit.vhd" "d91d4e4a391a987d046ef656b9f6065e5d5890df" "20261214234416.704":
+  entity tb_fwd_unit at 1( 0) + 0 on 290;
+  architecture tb of tb_fwd_unit at 8( 114) + 0 on 291;
+file . "src/execute2/ex2_stage.vhd" "e7948bbb5edc1d16b5c03581d7156bd7993cad46" "20261214234415.953":
+  entity ex2_stage at 1( 0) + 0 on 240;
+  architecture rtl of ex2_stage at 28( 952) + 0 on 241;
+file . "tb/execute2/tb_ex2_stage.vhd" "56fb7ebdf5b3bd0926079df5513f5577d55b80ac" "20261214234417.013":
+  entity tb_ex2_stage at 1( 0) + 0 on 310;
+  architecture tb of tb_ex2_stage at 8( 116) + 0 on 311;
+file . "src/top/processor.vhd" "6b1f28f245cd4ad480e9cb9db3d8aca540f8c207" "20261214234416.067":
+  entity processor at 1( 0) + 0 on 246;
+  architecture rtl of processor at 23( 588) + 0 on 247;

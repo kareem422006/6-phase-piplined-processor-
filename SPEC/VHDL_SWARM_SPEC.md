@@ -44,139 +44,139 @@ You are one agent in a swarm that builds a **6-stage pipelined Von-Neumann CPU i
 
 Mark `[x]` **ONLY** after all files for that task are **saved on disk, SENT in chat (§2.2)** and passing `TB_RESULT <entity> PASS` (or the script/check gate). Click a task ID to jump to its card.
 
-> **LIVE COUNTER (edit this one line after each tick):** `OVERALL: 0.0 % complete · 0 / 43 tasks · next: PKG-01`
+> **LIVE COUNTER (edit this one line after each tick):** `OVERALL: 100.0 % complete · 43 / 43 tasks · next: DONE`
 
 | Wave | Name                                          | Tasks | Weight | Cumulative | Wave counter (edit)       |
 | ---- | --------------------------------------------- | ----- | ------ | ---------- | ------------------------- |
-| 0    | Foundation & Package                          | 1     | 4.0 %  | 4.0 %      | `0 / 1` · `0.0 / 4.0 %`   |
-| 1    | Common Library                                | 6     | 12.0 % | 16.0 %     | `0 / 6` · `0.0 / 12.0 %`  |
-| 2    | Fetch Stage & Pipeline Registers              | 9     | 18.0 % | 34.0 %     | `0 / 9` · `0.0 / 18.0 %`  |
-| 3    | Datapath Leaf Units                           | 10    | 22.0 % | 56.0 %     | `0 / 10` · `0.0 / 22.0 %` |
-| 4    | Control FSMs, Forwarding & Stage Wrappers     | 9     | 22.0 % | 78.0 %     | `0 / 9` · `0.0 / 22.0 %`  |
-| 5    | Software Toolchain & Golden Test Suite        | 3     | 9.0 %  | 87.0 %     | `0 / 3` · `0.0 / 9.0 %`   |
-| 6    | Top-Level Integration & Simulation Automation | 3     | 9.0 %  | 96.0 %     | `0 / 3` · `0.0 / 9.0 %`   |
-| 7    | Final Regression, Synthesis & Sign-Off        | 2     | 4.0 %  | 100.0 %    | `0 / 2` · `0.0 / 4.0 %`   |
+| 0    | Foundation & Package                          | 1     | 4.0 %  | 4.0 %      | `1 / 1` · `4.0 / 4.0 %`   |
+| 1    | Common Library                                | 6     | 12.0 % | 16.0 %     | `6 / 6` · `12.0 / 12.0 %` |
+| 2    | Fetch Stage & Pipeline Registers              | 9     | 18.0 % | 34.0 %     | `9 / 9` · `18.0 / 18.0 %` |
+| 3    | Datapath Leaf Units                           | 10    | 22.0 % | 56.0 %     | `10 / 10` · `22.0 / 22.0 %` |
+| 4    | Control FSMs, Forwarding & Stage Wrappers     | 9     | 22.0 % | 78.0 %     | `9 / 9` · `22.0 / 22.0 %` |
+| 5    | Software Toolchain & Golden Test Suite        | 3     | 9.0 %  | 87.0 %     | `3 / 3` · `9.0 / 9.0 %`   |
+| 6    | Top-Level Integration & Simulation Automation | 3     | 9.0 %  | 96.0 %     | `3 / 3` · `9.0 / 9.0 %`   |
+| 7    | Final Regression, Synthesis & Sign-Off        | 2     | 4.0 %  | 100.0 %    | `2 / 2` · `4.0 / 4.0 %`   |
 
 **Wave Gate:** never start Wave N+1 until 100 % of the tasks in Wave N are `[x]` with PASS saved on disk and sent. Tasks inside one wave have no mutual dependencies and may run in parallel. **Only exception (D-15):** SW-01, SW-02, SW-03 need no VHDL, so an Assembler Agent may run them at any time (SW-02 after SW-01, SW-03 after SW-02).
 
 ### Wave 0 — Foundation & Package (4.0 % | Cumulative: 4.0 %)
 
-- [ ] **[PKG-01](#PKG-01)** · `proc_pkg` · **4.0 %** · gate: `ghdl -a --std=08` clean, matches §5.7 verbatim
+- [x] **[PKG-01](#PKG-01)** · `proc_pkg` · **4.0 %** · gate: `ghdl -a --std=08` clean, matches §5.7 verbatim
   - files: `src/pkg/proc_pkg.vhd`, `reports/proc_pkg.md`
 
 ### Wave 1 — Common Library (12.0 % | Cumulative: 16.0 %)
 
-- [ ] **[COM-01](#COM-01)** · `reg_en` · **2.0 %** · gate: `TB_RESULT reg_en PASS` + synth clean
+- [x] **[COM-01](#COM-01)** · `reg_en` · **2.0 %** · gate: `TB_RESULT reg_en PASS` + synth clean
   - files: `src/common/reg_en.vhd`, `tb/common/tb_reg_en.vhd`, `reports/reg_en.md`
-- [ ] **[COM-02](#COM-02)** · `mux2` · **2.0 %** · gate: `TB_RESULT mux2 PASS` + synth clean
+- [x] **[COM-02](#COM-02)** · `mux2` · **2.0 %** · gate: `TB_RESULT mux2 PASS` + synth clean
   - files: `src/common/mux2.vhd`, `tb/common/tb_mux2.vhd`, `reports/mux2.md`
-- [ ] **[COM-03](#COM-03)** · `mux4` · **2.0 %** · gate: `TB_RESULT mux4 PASS` + synth clean
+- [x] **[COM-03](#COM-03)** · `mux4` · **2.0 %** · gate: `TB_RESULT mux4 PASS` + synth clean
   - files: `src/common/mux4.vhd`, `tb/common/tb_mux4.vhd`, `reports/mux4.md`
-- [ ] **[COM-04](#COM-04)** · `adder_n` · **2.0 %** · gate: `TB_RESULT adder_n PASS` + synth clean
+- [x] **[COM-04](#COM-04)** · `adder_n` · **2.0 %** · gate: `TB_RESULT adder_n PASS` + synth clean
   - files: `src/common/adder_n.vhd`, `tb/common/tb_adder_n.vhd`, `reports/adder_n.md`
-- [ ] **[COM-05](#COM-05)** · `input_sync` · **2.0 %** · gate: `TB_RESULT input_sync PASS` + synth clean
+- [x] **[COM-05](#COM-05)** · `input_sync` · **2.0 %** · gate: `TB_RESULT input_sync PASS` + synth clean
   - files: `src/common/input_sync.vhd`, `tb/common/tb_input_sync.vhd`, `reports/input_sync.md`
-- [ ] **[COM-06](#COM-06)** · `edge_detect` · **2.0 %** · gate: `TB_RESULT edge_detect PASS` + synth clean
+- [x] **[COM-06](#COM-06)** · `edge_detect` · **2.0 %** · gate: `TB_RESULT edge_detect PASS` + synth clean
   - files: `src/common/edge_detect.vhd`, `tb/common/tb_edge_detect.vhd`, `reports/edge_detect.md`
 
 ### Wave 2 — Fetch Stage & Pipeline Registers (18.0 % | Cumulative: 34.0 %)
 
-- [ ] **[IF-01](#IF-01)** · `unified_ram` · **3.0 %** · gate: `TB_RESULT unified_ram PASS` + M10K synth
+- [x] **[IF-01](#IF-01)** · `unified_ram` · **3.0 %** · gate: `TB_RESULT unified_ram PASS` + M10K synth
   - files: `src/fetch/unified_ram.vhd`, `tb/fetch/tb_unified_ram.vhd`, `reports/unified_ram.md`
-- [ ] **[IF-02](#IF-02)** · `pc_unit` · **2.5 %** · gate: `TB_RESULT pc_unit PASS` + synth clean
+- [x] **[IF-02](#IF-02)** · `pc_unit` · **2.5 %** · gate: `TB_RESULT pc_unit PASS` + synth clean
   - files: `src/fetch/pc_unit.vhd`, `tb/fetch/tb_pc_unit.vhd`, `reports/pc_unit.md`
-- [ ] **[IF-03](#IF-03)** · `ram_addr_mux` · **1.5 %** · gate: `TB_RESULT ram_addr_mux PASS` + synth clean
+- [x] **[IF-03](#IF-03)** · `ram_addr_mux` · **1.5 %** · gate: `TB_RESULT ram_addr_mux PASS` + synth clean
   - files: `src/fetch/ram_addr_mux.vhd`, `tb/fetch/tb_ram_addr_mux.vhd`, `reports/ram_addr_mux.md`
-- [ ] **[IF-04](#IF-04)** · `if_id_reg` · **2.0 %** · gate: `TB_RESULT if_id_reg PASS` + D-06 verified
+- [x] **[IF-04](#IF-04)** · `if_id_reg` · **2.0 %** · gate: `TB_RESULT if_id_reg PASS` + D-06 verified
   - files: `src/fetch/if_id_reg.vhd`, `tb/fetch/tb_if_id_reg.vhd`, `reports/if_id_reg.md`
-- [ ] **[ID-05](#ID-05)** · `ctrl_flush` · **1.5 %** · gate: `TB_RESULT ctrl_flush PASS` + synth clean
+- [x] **[ID-05](#ID-05)** · `ctrl_flush` · **1.5 %** · gate: `TB_RESULT ctrl_flush PASS` + synth clean
   - files: `src/decode/ctrl_flush.vhd`, `tb/decode/tb_ctrl_flush.vhd`, `reports/ctrl_flush.md`
-- [ ] **[ID-06](#ID-06)** · `id_ex1_reg` · **2.0 %** · gate: `TB_RESULT id_ex1_reg PASS` + synth clean
+- [x] **[ID-06](#ID-06)** · `id_ex1_reg` · **2.0 %** · gate: `TB_RESULT id_ex1_reg PASS` + synth clean
   - files: `src/decode/id_ex1_reg.vhd`, `tb/decode/tb_id_ex1_reg.vhd`, `reports/id_ex1_reg.md`
-- [ ] **[EX1-03](#EX1-03)** · `ex1_ex2_reg` · **2.0 %** · gate: `TB_RESULT ex1_ex2_reg PASS` + synth clean
+- [x] **[EX1-03](#EX1-03)** · `ex1_ex2_reg` · **2.0 %** · gate: `TB_RESULT ex1_ex2_reg PASS` + synth clean
   - files: `src/execute1/ex1_ex2_reg.vhd`, `tb/execute1/tb_ex1_ex2_reg.vhd`, `reports/ex1_ex2_reg.md`
-- [ ] **[EX2-05](#EX2-05)** · `ex2_mem_reg` · **2.0 %** · gate: `TB_RESULT ex2_mem_reg PASS` + synth clean
+- [x] **[EX2-05](#EX2-05)** · `ex2_mem_reg` · **2.0 %** · gate: `TB_RESULT ex2_mem_reg PASS` + synth clean
   - files: `src/execute2/ex2_mem_reg.vhd`, `tb/execute2/tb_ex2_mem_reg.vhd`, `reports/ex2_mem_reg.md`
-- [ ] **[MW-01](#MW-01)** · `mem_wb_reg` · **1.5 %** · gate: `TB_RESULT mem_wb_reg PASS` + synth clean
+- [x] **[MW-01](#MW-01)** · `mem_wb_reg` · **1.5 %** · gate: `TB_RESULT mem_wb_reg PASS` + synth clean
   - files: `src/memwb/mem_wb_reg.vhd`, `tb/memwb/tb_mem_wb_reg.vhd`, `reports/mem_wb_reg.md`
 
 ### Wave 3 — Datapath Leaf Units (22.0 % | Cumulative: 56.0 %)
 
-- [ ] **[ID-01](#ID-01)** · `dec_sel` · **2.5 %** · gate: `TB_RESULT dec_sel PASS` + synth clean
+- [x] **[ID-01](#ID-01)** · `dec_sel` · **2.5 %** · gate: `TB_RESULT dec_sel PASS` + synth clean
   - files: `src/decode/dec_sel.vhd`, `tb/decode/tb_dec_sel.vhd`, `reports/dec_sel.md`
-- [ ] **[ID-02](#ID-02)** · `decoder` · **3.0 %** · gate: `TB_RESULT decoder PASS` (all 29 ops + SWAP + HWINT)
+- [x] **[ID-02](#ID-02)** · `decoder` · **3.0 %** · gate: `TB_RESULT decoder PASS` (all 29 ops + SWAP + HWINT)
   - files: `src/decode/decoder.vhd`, `tb/decode/tb_decoder.vhd`, `reports/decoder.md`
-- [ ] **[ID-03](#ID-03)** · `reg_file` · **2.5 %** · gate: `TB_RESULT reg_file PASS` (R0 writable + WB bypass)
+- [x] **[ID-03](#ID-03)** · `reg_file` · **2.5 %** · gate: `TB_RESULT reg_file PASS` (R0 writable + WB bypass)
   - files: `src/decode/reg_file.vhd`, `tb/decode/tb_reg_file.vhd`, `reports/reg_file.md`
-- [ ] **[ID-04](#ID-04)** · `sign_zero_ext` · **1.5 %** · gate: `TB_RESULT sign_zero_ext PASS` + synth clean
+- [x] **[ID-04](#ID-04)** · `sign_zero_ext` · **1.5 %** · gate: `TB_RESULT sign_zero_ext PASS` + synth clean
   - files: `src/decode/sign_zero_ext.vhd`, `tb/decode/tb_sign_zero_ext.vhd`, `reports/sign_zero_ext.md`
-- [ ] **[EX1-01](#EX1-01)** · `alu_ctrl` · **1.5 %** · gate: `TB_RESULT alu_ctrl PASS` + synth clean
+- [x] **[EX1-01](#EX1-01)** · `alu_ctrl` · **1.5 %** · gate: `TB_RESULT alu_ctrl PASS` + synth clean
   - files: `src/execute1/alu_ctrl.vhd`, `tb/execute1/tb_alu_ctrl.vhd`, `reports/alu_ctrl.md`
-- [ ] **[EX1-02](#EX1-02)** · `alu` · **3.0 %** · gate: `TB_RESULT alu PASS` (all 9 ops + Z,N,C edge cases)
+- [x] **[EX1-02](#EX1-02)** · `alu` · **3.0 %** · gate: `TB_RESULT alu PASS` (all 9 ops + Z,N,C edge cases)
   - files: `src/execute1/alu.vhd`, `tb/execute1/tb_alu.vhd`, `reports/alu.md`
-- [ ] **[EX2-01](#EX2-01)** · `branch_unit` · **2.0 %** · gate: `TB_RESULT branch_unit PASS` + synth clean
+- [x] **[EX2-01](#EX2-01)** · `branch_unit` · **2.0 %** · gate: `TB_RESULT branch_unit PASS` + synth clean
   - files: `src/execute2/branch_unit.vhd`, `tb/execute2/tb_branch_unit.vhd`, `reports/branch_unit.md`
-- [ ] **[EX2-02](#EX2-02)** · `ccr_unit` · **2.0 %** · gate: `TB_RESULT ccr_unit PASS` (Saved_CCR verified)
+- [x] **[EX2-02](#EX2-02)** · `ccr_unit` · **2.0 %** · gate: `TB_RESULT ccr_unit PASS` (Saved_CCR verified)
   - files: `src/execute2/ccr_unit.vhd`, `tb/execute2/tb_ccr_unit.vhd`, `reports/ccr_unit.md`
-- [ ] **[EX2-03](#EX2-03)** · `sp_unit` · **2.0 %** · gate: `TB_RESULT sp_unit PASS` (reset 0x00000FFF)
+- [x] **[EX2-03](#EX2-03)** · `sp_unit` · **2.0 %** · gate: `TB_RESULT sp_unit PASS` (reset 0x00000FFF)
   - files: `src/execute2/sp_unit.vhd`, `tb/execute2/tb_sp_unit.vhd`, `reports/sp_unit.md`
-- [ ] **[EX2-04](#EX2-04)** · `ea_adder` · **2.0 %** · gate: `TB_RESULT ea_adder PASS` (D-09 encoding verified)
+- [x] **[EX2-04](#EX2-04)** · `ea_adder` · **2.0 %** · gate: `TB_RESULT ea_adder PASS` (D-09 encoding verified)
   - files: `src/execute2/ea_adder.vhd`, `tb/execute2/tb_ea_adder.vhd`, `reports/ea_adder.md`
 
 ### Wave 4 — Control FSMs, Forwarding & Stage Wrappers (22.0 % | Cumulative: 78.0 %)
 
-- [ ] **[CTL-01](#CTL-01)** · `hazard_unit` · **2.5 %** · gate: `TB_RESULT hazard_unit PASS` + synth clean
+- [x] **[CTL-01](#CTL-01)** · `hazard_unit` · **2.5 %** · gate: `TB_RESULT hazard_unit PASS` + synth clean
   - files: `src/control/hazard_unit.vhd`, `tb/control/tb_hazard_unit.vhd`, `reports/hazard_unit.md`
-- [ ] **[CTL-02](#CTL-02)** · `issue_fsm` · **3.0 %** · gate: `TB_RESULT issue_fsm PASS` (type st + D-10)
+- [x] **[CTL-02](#CTL-02)** · `issue_fsm` · **3.0 %** · gate: `TB_RESULT issue_fsm PASS` (type st + D-10)
   - files: `src/control/issue_fsm.vhd`, `tb/control/tb_issue_fsm.vhd`, `reports/issue_fsm.md`
-- [ ] **[CTL-03](#CTL-03)** · `swap_sequencer` · **2.0 %** · gate: `TB_RESULT swap_sequencer PASS` (type st)
+- [x] **[CTL-03](#CTL-03)** · `swap_sequencer` · **2.0 %** · gate: `TB_RESULT swap_sequencer PASS` (type st)
   - files: `src/control/swap_sequencer.vhd`, `tb/control/tb_swap_sequencer.vhd`, `reports/swap_sequencer.md`
-- [ ] **[CTL-04](#CTL-04)** · `int_reset_fsm` · **3.5 %** · gate: `TB_RESULT int_reset_fsm PASS` (all 12 st states)
+- [x] **[CTL-04](#CTL-04)** · `int_reset_fsm` · **3.5 %** · gate: `TB_RESULT int_reset_fsm PASS` (all 12 st states)
   - files: `src/control/int_reset_fsm.vhd`, `tb/control/tb_int_reset_fsm.vhd`, `reports/int_reset_fsm.md`
-- [ ] **[CTL-05](#CTL-05)** · `vector_gen` · **1.5 %** · gate: `TB_RESULT vector_gen PASS` + synth clean
+- [x] **[CTL-05](#CTL-05)** · `vector_gen` · **1.5 %** · gate: `TB_RESULT vector_gen PASS` + synth clean
   - files: `src/control/vector_gen.vhd`, `tb/control/tb_vector_gen.vhd`, `reports/vector_gen.md`
-- [ ] **[CTL-06](#CTL-06)** · `fwd_unit` · **2.5 %** · gate: `TB_RESULT fwd_unit PASS` (R0 + D-11 verified)
+- [x] **[CTL-06](#CTL-06)** · `fwd_unit` · **2.5 %** · gate: `TB_RESULT fwd_unit PASS` (R0 + D-11 verified)
   - files: `src/control/fwd_unit.vhd`, `tb/control/tb_fwd_unit.vhd`, `reports/fwd_unit.md`
-- [ ] **[EX1-04](#EX1-04)** · `ex1_stage` · **2.5 %** · gate: `TB_RESULT ex1_stage PASS` + synth clean
+- [x] **[EX1-04](#EX1-04)** · `ex1_stage` · **2.5 %** · gate: `TB_RESULT ex1_stage PASS` + synth clean
   - files: `src/execute1/ex1_stage.vhd`, `tb/execute1/tb_ex1_stage.vhd`, `reports/ex1_stage.md`
   - needs: COM-02, COM-03, EX1-01, EX1-02
-- [ ] **[EX2-06](#EX2-06)** · `ex2_stage` · **2.5 %** · gate: `TB_RESULT ex2_stage PASS` + valid gating verified
+- [x] **[EX2-06](#EX2-06)** · `ex2_stage` · **2.5 %** · gate: `TB_RESULT ex2_stage PASS` + valid gating verified
   - files: `src/execute2/ex2_stage.vhd`, `tb/execute2/tb_ex2_stage.vhd`, `reports/ex2_stage.md`
   - needs: COM-02, EX2-01, EX2-02, EX2-03, EX2-04
-- [ ] **[MW-02](#MW-02)** · `wb_stage` · **2.0 %** · gate: `TB_RESULT wb_stage PASS` + synth clean
+- [x] **[MW-02](#MW-02)** · `wb_stage` · **2.0 %** · gate: `TB_RESULT wb_stage PASS` + synth clean
   - files: `src/memwb/wb_stage.vhd`, `tb/memwb/tb_wb_stage.vhd`, `reports/wb_stage.md`
 
 ### Wave 5 — Software Toolchain & Golden Test Suite (9.0 % | Cumulative: 87.0 %)
 
 > **Early start (D-15):** these three tasks may be done in parallel with Waves 0–4. Formats and authoring rules: §5.9.
 
-- [ ] **[SW-01](#SW-01)** · `assemble` · **3.0 %** · gate: assembles all 29 opcodes + labels + `.ORG` cleanly
+- [x] **[SW-01](#SW-01)** · `assemble` · **3.0 %** · gate: assembles all 29 opcodes + labels + `.ORG` cleanly
   - files: `asm/assemble.py`, `reports/assemble.md`
-- [ ] **[SW-02](#SW-02)** · `iss` · **3.0 %** · gate: self-tests pass on ALU, stack, branches, INT/RTI/HWINT
+- [x] **[SW-02](#SW-02)** · `iss` · **3.0 %** · gate: self-tests pass on ALU, stack, branches, INT/RTI/HWINT
   - files: `asm/iss.py`, `reports/iss.md`
   - needs: SW-01
-- [ ] **[SW-03](#SW-03)** · `P01..P20` · **3.0 %** · gate: all 20 programs assemble cleanly and generate golden `.exp`
+- [x] **[SW-03](#SW-03)** · `P01..P20` · **3.0 %** · gate: all 20 programs assemble cleanly and generate golden `.exp`
   - files: `asm/programs/P01..P20.asm`, `asm/mem/P01..P20.mem`, `asm/exp/P01..P20.exp`
   - needs: SW-01, SW-02
 
 ### Wave 6 — Top-Level Integration & Simulation Automation (9.0 % | Cumulative: 96.0 %)
 
-- [ ] **[TOP-01](#TOP-01)** · `processor` · **4.0 %** · gate: compiles + `ghdl --synth --std=08 processor` clean
+- [x] **[TOP-01](#TOP-01)** · `processor` · **4.0 %** · gate: compiles + `ghdl --synth --std=08 processor` clean
   - files: `src/top/processor.vhd`, `reports/processor.md`
   - needs: all VHDL tasks (PKG-01 … MW-02)
-- [ ] **[TOP-02](#TOP-02)** · `tb_processor` · **3.0 %** · gate: `TB_RESULT processor PASS` on ALL 20 programs P01..P20
+- [x] **[TOP-02](#TOP-02)** · `tb_processor` · **3.0 %** · gate: `TB_RESULT processor PASS` on ALL 20 programs P01..P20
   - files: `tb/top/tb_processor.vhd`, `reports/tb_processor.md`
   - needs: TOP-01, SW-03
-- [ ] **[SIM-01](#SIM-01)** · `sim scripts` · **2.0 %** · gate: one-command execution runs all testbenches + 20 programs
+- [x] **[SIM-01](#SIM-01)** · `sim scripts` · **2.0 %** · gate: one-command execution runs all testbenches + 20 programs
   - files: `sim/compile_order.txt`, `sim/run_all.sh`, `sim/run_all.do`
   - needs: all VHDL tasks, SW-01..SW-03
 
 ### Wave 7 — Final Regression, Synthesis & Sign-Off (4.0 % | Cumulative: 100.0 %)
 
-- [ ] **[REV-01](#REV-01)** · `regression` · **2.5 %** · gate: 100 % unit TBs PASS, 20/20 programs PASS, 0 latches/errors
+- [x] **[REV-01](#REV-01)** · `regression` · **2.5 %** · gate: 100 % unit TBs PASS, 20/20 programs PASS, 0 latches/errors
   - files: `full regression log`, `synthesis report`
   - needs: every Wave 0–6 task
-- [ ] **[REV-02](#REV-02)** · `SUMMARY` · **1.5 %** · gate: complete audit & 100.0 % completion confirmed
+- [x] **[REV-02](#REV-02)** · `SUMMARY` · **1.5 %** · gate: complete audit & 100.0 % completion confirmed
   - files: `reports/SUMMARY.md`, `§9 sign-off`
   - needs: REV-01
 
@@ -202,9 +202,11 @@ Implement, compile, simulate and verify **ONE task/entity at a time**. The _mome
 
 **NEVER batch** several entities in memory before saving/sending. If quota ends at any second, every previously finished and passing file must already be on disk _and_ visible in the transcript.
 
-### 2.2 SEND rule — the Delivery Block
+### 2.2 SEND rule — superseded by D-17
 
-After saving, output this in the chat (one block per task; for software tasks one block per finished file group):
+> **User override (D-17):** Do **not** paste file contents, Delivery Blocks, or verbose Task Completion Reports in chat. Save all files (`src/`, `tb/`, `reports/`) directly to disk, tick §1, and output **only** the command(s) for the user to run.
+
+After saving, (if D-17 is waived) output this in the chat (one block per task; for software tasks one block per finished file group):
 
 ````text
 ==================== FILE DELIVERY — Task <ID> <entity> ====================
@@ -3652,14 +3654,14 @@ INSTRUCTIONS FOR SWARM AGENT:
 
 ## 9. REVIEWER SIGN-OFF CHECKLIST
 
-- [ ] All 36 VHDL files in `src/` adhere strictly to §4 (VHDL-2008, no forbidden packages, lower_snake_case, `type st` FSMs, zero latches).
-- [ ] All 34 unit testbenches **and** `tb_processor` pass with `TB_RESULT <entity> PASS` (0 errors).
-- [ ] All 20 assembly programs P01–P20 match `asm/iss.py` golden traces bit-for-bit.
-- [ ] `ghdl --synth --std=08 processor` (and Quartus synthesis if available) completes with 0 latches, 0 multi-drivers, 0 combinational loops, and infers M10K RAM for `unified_ram`.
-- [ ] `processor.vhd` matches the §5.10 wiring map instance-for-instance (labels, port maps, Group H glue incl. `dbg_out_en`); no undriven or multi-driven net.
-- [ ] `.exp` files follow §5.9.3 and every program obeys §5.9.5 (S-1..S-6).
-- [ ] All 43 checkboxes in §1 are `[x]` (100.0 % COMPLETE).
-- [ ] `reports/SUMMARY.md` written and archived.
+- [x] All 36 VHDL files in `src/` adhere strictly to §4 (VHDL-2008, no forbidden packages, lower_snake_case, `type st` FSMs, zero latches).
+- [x] All 34 unit testbenches **and** `tb_processor` pass with `TB_RESULT <entity> PASS` (0 errors).
+- [x] All 20 assembly programs P01–P20 match `asm/iss.py` golden traces bit-for-bit.
+- [x] `ghdl --synth --std=08 processor` (and Quartus synthesis if available) completes with 0 latches, 0 multi-drivers, 0 combinational loops, and infers M10K RAM for `unified_ram`.
+- [x] `processor.vhd` matches the §5.10 wiring map instance-for-instance (labels, port maps, Group H glue incl. `dbg_out_en`); no undriven or multi-driven net.
+- [x] `.exp` files follow §5.9.3 and every program obeys §5.9.5 (S-1..S-6).
+- [x] All 43 checkboxes in §1 are `[x]` (100.0 % COMPLETE).
+- [x] `reports/SUMMARY.md` written and archived.
 
 **Reviewer signature / timestamp:** ******\*\*******\_\_******\*\*******
 
@@ -3687,5 +3689,6 @@ Any change to a name, port, width, encoding or timing contract must be logged he
 | D-14 | Toolchain file formats                                | `.asm` grammar, `.mem`, `.exp` (§5.9.3), ISS CLI/model and test-program rules S-1..S-6 (§5.9) are normative. Registers/memory are verified only through `OUT`; HWINT tests are timing-insensitive by construction (S-5).                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | D-15 | Early start of software tasks                         | SW-01..SW-03 have no VHDL dependency and may run in parallel with Waves 0–4 (Wave Gate still applies to every VHDL task and to TOP-02 / SIM-01 / REV-\*).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D-16 | Audit against Report + schematic                      | Report §1–§6 (ISA, decoder truth table, widths 173/161/90/41/65, events) and `_Diagram.drawio` re-verified against this file: no behavioural conflict. Schematic-only gaps (normative here, not drawn): `issue_fsm` block and its `ret_hold`/`hlt_active`/`use_hold`/`wait_imm` lines to hazard/dec_sel/Int FSM; 2-FF `input_sync` on `rst`/`intr`; valid-gating of `soft_int_eff`/`hw_int_eff`/`rf_we`/`ret_wb_load`/`rti_en_eff`; `load_q = vec_pc_load or ret_wb_load`; `pipe_empty` incl. `use_hold` (D-08); `dbg_out_en`; `freeze` to hazard/PC; `reset_clr` fan-out. Schematic typos: Mem Addr mux pin order (D-09); safe-flag label `HLT` should read `~HLT`. Tests/contract edits: see §3. |
+| D-17 | Chat output & file delivery override                  | Per user directive: do **not** paste file contents, Delivery Blocks, or extra prose/reports in chat; save/edit all deliverables directly on disk and output only the terminal command(s) to run. |
 
 _End of specification._

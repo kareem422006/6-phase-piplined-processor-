@@ -1,0 +1,11 @@
+TASK_ID: SW-02
+ENTITY: iss
+STATUS: DONE
+TASK_WEIGHT: 3.0%
+OVERALL_PCT_AFTER: 84.0%
+FILES_SAVED: asm/iss.py, reports/iss.md
+FILES_SENT_IN_CHAT: omitted per D-17
+TESTS: SW-02 iss.py self-test PASS (EXIT=0)
+SYNTH: N/A (Python tool)
+DEVIATIONS: none
+REMAINING_IF_PARTIAL: none
