@@ -25,11 +25,21 @@ entity int_reset_fsm is
 end entity;
 
 architecture rtl of int_reset_fsm is
-  type st is (S_RST0, S_RST1, S_RUN, S_INT_VEC, S_VEC_LOAD, S_DRAIN, S_T0, S_T1, S_T2, S_T3, S_T4, S_T5);
-  attribute syn_encoding : string;
-  attribute syn_encoding of st : type is "sequential";
-  signal state         : st        := S_RST0;
-  signal next_state    : st        := S_RST0;
+  constant S_RST0     : std_logic_vector(3 downto 0) := "0000";
+  constant S_RST1     : std_logic_vector(3 downto 0) := "0001";
+  constant S_RUN      : std_logic_vector(3 downto 0) := "0010";
+  constant S_INT_VEC  : std_logic_vector(3 downto 0) := "0011";
+  constant S_VEC_LOAD : std_logic_vector(3 downto 0) := "0100";
+  constant S_DRAIN    : std_logic_vector(3 downto 0) := "0101";
+  constant S_T0       : std_logic_vector(3 downto 0) := "0110";
+  constant S_T1       : std_logic_vector(3 downto 0) := "0111";
+  constant S_T2       : std_logic_vector(3 downto 0) := "1000";
+  constant S_T3       : std_logic_vector(3 downto 0) := "1001";
+  constant S_T4       : std_logic_vector(3 downto 0) := "1010";
+  constant S_T5       : std_logic_vector(3 downto 0) := "1011";
+
+  signal state         : std_logic_vector(3 downto 0) := S_RST0;
+  signal next_state    : std_logic_vector(3 downto 0) := S_RST0;
   signal intr_pending  : std_logic := '0';
   signal saved_idx_reg : std_logic := '0';
 begin
@@ -142,6 +152,9 @@ begin
         vec_type <= VEC_INTR;
         freeze <= '1';
         next_state <= S_VEC_LOAD;
+
+      when others =>
+        next_state <= S_RST0;
     end case;
   end process;
 

@@ -27,11 +27,13 @@ entity issue_fsm is
 end entity;
 
 architecture rtl of issue_fsm is
-  type st is (S_NORMAL, S_WAIT_IMM, S_RET_INT_HOLD, S_HALT);
-  attribute syn_encoding : string;
-  attribute syn_encoding of st : type is "sequential";
-  signal state        : st        := S_NORMAL;
-  signal next_state   : st        := S_NORMAL;
+  constant S_NORMAL       : std_logic_vector(1 downto 0) := "00";
+  constant S_WAIT_IMM     : std_logic_vector(1 downto 0) := "01";
+  constant S_RET_INT_HOLD : std_logic_vector(1 downto 0) := "10";
+  constant S_HALT         : std_logic_vector(1 downto 0) := "11";
+
+  signal state        : std_logic_vector(1 downto 0) := S_NORMAL;
+  signal next_state   : std_logic_vector(1 downto 0) := S_NORMAL;
   signal use_hold_reg : std_logic := '0';
   signal eff_valid    : std_logic;
 begin
@@ -90,6 +92,9 @@ begin
 
       when S_HALT =>
         hlt_active <= '1';
+
+      when others =>
+        next_state <= S_NORMAL;
     end case;
   end process;
 

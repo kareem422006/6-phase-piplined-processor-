@@ -47,30 +47,15 @@ begin
   end generate;
 
   g_sync: if SYNC_READ generate
-    signal regs_a      : rf_t
-    -- synthesis translate_off
-      := (others => (others => '0'))
-    -- synthesis translate_on
-      ;
-    signal regs_b      : rf_t
-    -- synthesis translate_off
-      := (others => (others => '0'))
-    -- synthesis translate_on
-      ;
-    attribute ramstyle : string;
-    attribute ramstyle of regs_a : signal is "MLAB, no_rw_check";
-    attribute ramstyle of regs_b : signal is "MLAB, no_rw_check";
-
-    signal raddr1_reg  : std_logic_vector(2 downto 0)  := (others => '0');
-    signal raddr2_reg  : std_logic_vector(2 downto 0)  := (others => '0');
-    signal qa_raw      : std_logic_vector(31 downto 0);
-    signal qb_raw      : std_logic_vector(31 downto 0);
-    signal wb_byp_data : std_logic_vector(31 downto 0) := (others => '0');
-    signal valid_mask  : std_logic_vector(7 downto 0)  := (others => '0');
-    signal byp1_q      : std_logic                     := '0';
-    signal byp2_q      : std_logic                     := '0';
-    signal vld1_q      : std_logic                     := '0';
-    signal vld2_q      : std_logic                     := '0';
+    signal regs_a     : rf_t;
+    signal regs_b     : rf_t;
+    signal raddr1_reg : std_logic_vector(2 downto 0) := (others => '0');
+    signal raddr2_reg : std_logic_vector(2 downto 0) := (others => '0');
+    signal qa_raw     : std_logic_vector(31 downto 0);
+    signal qb_raw     : std_logic_vector(31 downto 0);
+    signal valid_mask : std_logic_vector(7 downto 0) := (others => '0');
+    signal vld1_q     : std_logic                    := '0';
+    signal vld2_q     : std_logic                    := '0';
   begin
     p_ram_a: process (clk)
     begin
@@ -98,11 +83,8 @@ begin
     p_ctrl: process (clk)
     begin
       if rising_edge(clk) then
-        wb_byp_data <= wr_data;
         if clr = '1' then
           valid_mask <= (others => '0');
-          byp1_q     <= '0';
-          byp2_q     <= '0';
           vld1_q     <= '0';
           vld2_q     <= '0';
         else
@@ -110,26 +92,20 @@ begin
             valid_mask(to_integer(unsigned(wr_addr))) <= '1';
           end if;
           if we = '1' and wr_addr = rsrc1 then
-            byp1_q <= '1';
+            vld1_q <= '1';
           else
-            byp1_q <= '0';
+            vld1_q <= valid_mask(to_integer(unsigned(rsrc1)));
           end if;
           if we = '1' and wr_addr = rsrc2 then
-            byp2_q <= '1';
+            vld2_q <= '1';
           else
-            byp2_q <= '0';
+            vld2_q <= valid_mask(to_integer(unsigned(rsrc2)));
           end if;
-          vld1_q <= valid_mask(to_integer(unsigned(rsrc1)));
-          vld2_q <= valid_mask(to_integer(unsigned(rsrc2)));
         end if;
       end if;
     end process;
 
-    rd1 <= wb_byp_data when byp1_q = '1' else
-           qa_raw      when vld1_q = '1' else
-           (others => '0');
-    rd2 <= wb_byp_data when byp2_q = '1' else
-           qb_raw      when vld2_q = '1' else
-           (others => '0');
+    rd1 <= qa_raw when vld1_q = '1' else (others => '0');
+    rd2 <= qb_raw when vld2_q = '1' else (others => '0');
   end generate;
 end architecture;

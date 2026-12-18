@@ -14,9 +14,11 @@ entity swap_sequencer is
 end entity;
 
 architecture rtl of swap_sequencer is
-  type st is (S_UOP0, S_UOP1);
-  signal state      : st := S_UOP0;
-  signal next_state : st := S_UOP0;
+  constant S_UOP0 : std_logic := '0';
+  constant S_UOP1 : std_logic := '1';
+
+  signal state      : std_logic := S_UOP0;
+  signal next_state : std_logic := S_UOP0;
 begin
   p_state: process (clk)
   begin
@@ -43,6 +45,9 @@ begin
 
       when S_UOP1 =>
         swap_state <= '1';
+        next_state <= S_UOP0;
+
+      when others =>
         next_state <= S_UOP0;
     end case;
   end process;
