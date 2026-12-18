@@ -1,10 +1,11 @@
 library ieee;
   use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
   use work.proc_pkg.all;
 
 entity processor is
   generic (
-    INIT_FILE : string := ""
+    INIT_FILE : string := "NONE"
   );
   port (
     clk        : in  std_logic;
@@ -46,7 +47,6 @@ architecture rtl of processor is
 
   -- Group C: decode
   signal dec_opcode    : std_logic_vector(4 downto 0);
-  signal dec_rdst      : std_logic_vector(2 downto 0);
   signal dec_rsrc1     : std_logic_vector(2 downto 0);
   signal dec_rsrc2     : std_logic_vector(2 downto 0);
   signal dec_int_idx   : std_logic;
@@ -74,8 +74,6 @@ architecture rtl of processor is
   signal cf_uses_rs1   : std_logic;
   signal cf_uses_rs2   : std_logic;
   signal cf_valid      : std_logic;
-  signal idex_a        : std_logic_vector(31 downto 0);
-  signal idex_b        : std_logic_vector(31 downto 0);
   signal idex_imm32    : std_logic_vector(31 downto 0);
   signal idex_pc_ret   : std_logic_vector(31 downto 0);
   signal idex_rsrc1    : std_logic_vector(2 downto 0);
@@ -137,7 +135,6 @@ architecture rtl of processor is
   signal sp           : std_logic_vector(31 downto 0);
   signal e2m_res      : std_logic_vector(31 downto 0);
   signal e2m_mem_addr : std_logic_vector(11 downto 0);
-  signal e2m_wdata    : std_logic_vector(31 downto 0);
   signal e2m_rd       : std_logic_vector(2 downto 0);
   signal e2m_int_idx  : std_logic;
   signal e2m_valid    : std_logic;
@@ -155,14 +152,39 @@ architecture rtl of processor is
   signal rti_en_eff  : std_logic;
 
   -- Group H: glue
-  signal mem_rd_eff   : std_logic;
-  signal mem_wr_eff   : std_logic;
-  signal mem_op       : std_logic;
-  signal soft_int_eff : std_logic;
-  signal hw_int_eff   : std_logic;
-  signal load_q       : std_logic;
-  signal id_valid_eff : std_logic;
-  signal pipe_empty   : std_logic;
+  constant ZERO32         : std_logic_vector(31 downto 0) := (others => '0');
+  signal id_valid_post    : std_logic;
+  signal is_ldd_id        : std_logic;
+  signal idex_imm32_in    : std_logic_vector(31 downto 0);
+  signal idex_imm32_eff   : std_logic_vector(31 downto 0);
+  signal idex_ex1_ctrl_in : std_logic_vector(6 downto 0);
+  signal idex_ex2_ctrl_in : std_logic_vector(15 downto 0);
+  signal idex_m_ctrl_in   : std_logic_vector(3 downto 0);
+  signal idex_wb_ctrl_in  : std_logic_vector(4 downto 0);
+  signal idex_m2r_eff     : std_logic;
+  signal e1e2_m2r_eff     : std_logic;
+  signal e2m_m2r_eff      : std_logic;
+  signal idex_b_or_imm    : std_logic_vector(31 downto 0);
+  signal ex1_alt_in       : std_logic_vector(31 downto 0);
+  signal ex1_insel_eff    : std_logic;
+  signal ex1_ctrl_to_ex1  : std_logic_vector(6 downto 0);
+  signal idex_wdsel       : std_logic;
+  signal is_ldd_ex1       : std_logic;
+  signal is_std_ex1       : std_logic;
+  signal std_ea           : std_logic_vector(11 downto 0);
+  signal ex1_addr_or_imm  : std_logic_vector(11 downto 0);
+  signal e1e2_imm32_in    : std_logic_vector(31 downto 0);
+  signal e1e2_clrf_eff    : std_logic;
+  signal e1e2_asrc_eff    : std_logic_vector(1 downto 0);
+  signal ex2_ctrl_to_ex2  : std_logic_vector(15 downto 0);
+  signal mwb_wb_ctrl_in   : std_logic_vector(4 downto 0);
+  signal mem_rd_eff       : std_logic;
+  signal mem_wr_eff       : std_logic;
+  signal mem_op           : std_logic;
+  signal soft_int_eff     : std_logic;
+  signal load_q           : std_logic;
+  signal id_valid_eff     : std_logic;
+  signal pipe_empty       : std_logic;
 begin
   -- Group A: pins, reset, interrupts
   u_rst_sync: entity work.input_sync
@@ -195,7 +217,7 @@ begin
       rst_sync       => rst_sync,
       intr_pulse     => intr_pulse,
       soft_int_en    => soft_int_eff,
-      hw_int_en      => hw_int_eff,
+      hw_int_en      => '0',
       int_idx        => e2m_int_idx,
       safe_for_hwint => safe_for_hwint,
       pipe_empty     => pipe_empty,
@@ -223,7 +245,7 @@ begin
     port map (
       clk   => clk,
       addr  => ram_addr,
-      wdata => e2m_wdata,
+      wdata => e2m_res,
       we    => mem_wr_eff,
       q     => ram_q
     );
@@ -277,7 +299,7 @@ begin
       wait_imm   => wait_imm,
       swap_state => swap_state,
       opcode     => dec_opcode,
-      rdst       => dec_rdst,
+      rdst       => open,
       rsrc1      => dec_rsrc1,
       rsrc2      => dec_rsrc2,
       two_word   => open,
@@ -306,6 +328,7 @@ begin
     );
 
   u_rf: entity work.reg_file
+    generic map (SYNC_READ => true)
     port map (
       clk     => clk,
       clr     => reset_clr,
@@ -325,16 +348,18 @@ begin
       imm32  => id_imm32
     );
 
+  id_valid_post <= id_valid_eff and (not id_flush);
+
   u_cflush: entity work.ctrl_flush
     port map (
-      flush        => id_flush,
+      flush        => '0',
       ex1_ctrl_in  => d_ex1_ctrl,
       ex2_ctrl_in  => d_ex2_ctrl,
       m_ctrl_in    => d_m_ctrl,
       wb_ctrl_in   => d_wb_ctrl,
       uses_rs1_in  => d_uses_rs1,
       uses_rs2_in  => d_uses_rs2,
-      valid_in     => id_valid_eff,
+      valid_in     => id_valid_post,
       ex1_ctrl_out => cf_ex1_ctrl,
       ex2_ctrl_out => cf_ex2_ctrl,
       m_ctrl_out   => cf_m_ctrl,
@@ -344,14 +369,22 @@ begin
       valid_out    => cf_valid
     );
 
+  is_ldd_id        <= cf_m_ctrl(M_RD) and (not cf_ex2_ctrl(X2_SPWE));
+  idex_imm32_in    <= x"000" & "000" & id_imm32(16) & id_imm32(15 downto 0);
+  idex_ex1_ctrl_in <= (ALU_ADD & "100") when is_ldd_id = '1' else cf_ex1_ctrl;
+  idex_ex2_ctrl_in <= cf_ex2_ctrl(15 downto 10) & "000000" & cf_ex2_ctrl(X2_SPWE) & "00" & cf_ex2_ctrl(X2_SAVE);
+  idex_m_ctrl_in   <= cf_m_ctrl(3 downto 1) & '0';
+  idex_wb_ctrl_in  <= cf_wb_ctrl(W_REGW) & '0' & cf_wb_ctrl(W_OUT downto W_RTI);
+
   u_idex: entity work.id_ex1_reg
+    generic map (DATAPATH_RESET => false)
     port map (
       clk           => clk,
       clr           => reset_clr,
       flush         => taken,
-      a_in          => rf_rd1,
-      b_in          => rf_rd2,
-      imm32_in      => id_imm32,
+      a_in          => ZERO32,
+      b_in          => ZERO32,
+      imm32_in      => idex_imm32_in,
       pc_ret_in     => ifid_pc_ret,
       rsrc1_in      => dec_rsrc1,
       rsrc2_in      => dec_rsrc2,
@@ -360,12 +393,12 @@ begin
       uses_rs2_in   => cf_uses_rs2,
       int_idx_in    => dec_int_idx,
       valid_in      => cf_valid,
-      ex1_ctrl_in   => cf_ex1_ctrl,
-      ex2_ctrl_in   => cf_ex2_ctrl,
-      m_ctrl_in     => cf_m_ctrl,
-      wb_ctrl_in    => cf_wb_ctrl,
-      idex_a        => idex_a,
-      idex_b        => idex_b,
+      ex1_ctrl_in   => idex_ex1_ctrl_in,
+      ex2_ctrl_in   => idex_ex2_ctrl_in,
+      m_ctrl_in     => idex_m_ctrl_in,
+      wb_ctrl_in    => idex_wb_ctrl_in,
+      idex_a        => open,
+      idex_b        => open,
       idex_imm32    => idex_imm32,
       idex_pc_ret   => idex_pc_ret,
       idex_rsrc1    => idex_rsrc1,
@@ -380,6 +413,11 @@ begin
       idex_m_ctrl   => idex_m_ctrl,
       idex_wb_ctrl  => idex_wb_ctrl
     );
+
+  idex_imm32_eff <= (15 downto 0 => idex_imm32(16)) & idex_imm32(15 downto 0);
+  idex_m2r_eff   <= idex_m_ctrl(M_RD) and idex_wb_ctrl(W_REGW);
+  e1e2_m2r_eff   <= e1e2_m_ctrl(M_RD) and e1e2_wb_ctrl(W_REGW);
+  e2m_m2r_eff    <= e2m_m_ctrl(M_RD) and e2m_wb_ctrl(W_REGW);
 
   -- Group D: hazard / issue / swap / forwarding
   u_haz: entity work.hazard_unit
@@ -400,10 +438,10 @@ begin
       id_rsrc1       => dec_rsrc1,
       id_rsrc2       => dec_rsrc2,
       idex_valid     => idex_valid,
-      idex_m2r       => idex_wb_ctrl(W_M2R),
+      idex_m2r       => idex_m2r_eff,
       idex_rd        => idex_rd,
       e1e2_valid     => e1e2_valid,
-      e1e2_m2r       => e1e2_wb_ctrl(W_M2R),
+      e1e2_m2r       => e1e2_m2r_eff,
       e1e2_rd        => e1e2_rd,
       mem_op         => mem_op,
       taken          => taken,
@@ -464,11 +502,11 @@ begin
       idex_no_fwd_ex1 => idex_ex1_ctrl(X1_NOFWD),
       e1e2_valid      => e1e2_valid,
       e1e2_reg_w      => e1e2_wb_ctrl(W_REGW),
-      e1e2_m2r        => e1e2_wb_ctrl(W_M2R),
+      e1e2_m2r        => e1e2_m2r_eff,
       e1e2_rd         => e1e2_rd,
       e2m_valid       => e2m_valid,
       e2m_reg_w       => e2m_wb_ctrl(W_REGW),
-      e2m_m2r         => e2m_wb_ctrl(W_M2R),
+      e2m_m2r         => e2m_m2r_eff,
       e2m_rd          => e2m_rd,
       mwb_valid       => mwb_valid,
       mwb_reg_w       => mwb_wb_ctrl(W_REGW),
@@ -478,18 +516,24 @@ begin
     );
 
   -- Group E: EX1
+  idex_b_or_imm   <= idex_imm32_eff when idex_ex1_ctrl(X1_SRCB) = '1' else rf_rd2;
+  idex_wdsel      <= (idex_ex2_ctrl(X2_BREN) and idex_m_ctrl(M_WR)) or idex_ex2_ctrl(X2_SAVE);
+  ex1_alt_in      <= (x"00000" & idex_pc_ret(11 downto 0)) when idex_wdsel = '1' else in_port;
+  ex1_insel_eff   <= idex_ex1_ctrl(X1_INSEL) or idex_wdsel;
+  ex1_ctrl_to_ex1 <= idex_ex1_ctrl(X1_ALUOP_H downto X1_ALUOP_L) & '0' & ex1_insel_eff & idex_ex1_ctrl(X1_NOFWD);
+
   u_ex1: entity work.ex1_stage
     port map (
-      idex_a        => idex_a,
-      idex_b        => idex_b,
-      idex_imm32    => idex_imm32,
-      idex_ex1_ctrl => idex_ex1_ctrl,
+      idex_a        => rf_rd1,
+      idex_b        => idex_b_or_imm,
+      idex_imm32    => ZERO32,
+      idex_ex1_ctrl => ex1_ctrl_to_ex1,
       e1e2_res      => e1e2_res,
       e2m_res       => e2m_res,
       wb_data       => wb_data,
       fwd_a         => fwd_a,
       fwd_b         => fwd_b,
-      in_port       => in_port,
+      in_port       => ex1_alt_in,
       ex1_res       => ex1_res,
       b_fwd         => b_fwd,
       z             => alu_z,
@@ -497,15 +541,24 @@ begin
       c             => alu_c
     );
 
+  is_ldd_ex1      <= idex_m_ctrl(M_RD) and (not idex_ex2_ctrl(X2_SPWE));
+  is_std_ex1      <= idex_m_ctrl(M_WR) and (not idex_ex2_ctrl(X2_SPWE));
+  std_ea          <= std_logic_vector(unsigned(b_fwd(11 downto 0)) + unsigned(idex_imm32(11 downto 0)));
+  ex1_addr_or_imm <= ex1_res(11 downto 0) when is_ldd_ex1 = '1' else
+                     std_ea               when is_std_ex1 = '1' else
+                     idex_imm32(11 downto 0);
+  e1e2_imm32_in   <= x"00000" & ex1_addr_or_imm;
+
   u_e1e2: entity work.ex1_ex2_reg
+    generic map (DATAPATH_RESET => false)
     port map (
       clk           => clk,
       clr           => reset_clr,
       flush         => taken,
       ex1_res_in    => ex1_res,
-      b_fwd_in      => b_fwd,
-      imm32_in      => idex_imm32,
-      pc_ret_in     => idex_pc_ret,
+      b_fwd_in      => ZERO32,
+      imm32_in      => e1e2_imm32_in,
+      pc_ret_in     => ZERO32,
       z_in          => alu_z,
       n_in          => alu_n,
       c_in          => alu_c,
@@ -531,6 +584,22 @@ begin
     );
 
   -- Group F: EX2
+  e1e2_clrf_eff   <= e1e2_ex2_ctrl(X2_BREN) and (not (e1e2_ex2_ctrl(X2_BRT_H) and e1e2_ex2_ctrl(X2_BRT_L)));
+  e1e2_asrc_eff   <= (e1e2_ex2_ctrl(X2_SPWE) and e1e2_m_ctrl(M_RD)) & (not e1e2_ex2_ctrl(X2_SPWE));
+  ex2_ctrl_to_ex2 <= e1e2_ex2_ctrl(X2_BREN) &
+                     e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) &
+                     e1e2_ex2_ctrl(X2_FWE_C) &
+                     e1e2_ex2_ctrl(X2_FWE_ZN) &
+                     e1e2_ex2_ctrl(X2_SETC) &
+                     e1e2_clrf_eff &
+                     e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) &
+                     '1' &
+                     e1e2_asrc_eff &
+                     e1e2_ex2_ctrl(X2_SPWE) &
+                     e1e2_m_ctrl(M_RD) &
+                     '0' &
+                     e1e2_ex2_ctrl(X2_SAVE);
+
   u_ex2: entity work.ex2_stage
     port map (
       clk           => clk,
@@ -543,7 +612,7 @@ begin
       e1e2_n        => e1e2_n,
       e1e2_c        => e1e2_c,
       e1e2_valid    => e1e2_valid,
-      e1e2_ex2_ctrl => e1e2_ex2_ctrl,
+      e1e2_ex2_ctrl => ex2_ctrl_to_ex2,
       rti_en        => rti_en_eff,
       taken         => taken,
       br_target     => br_target,
@@ -554,12 +623,13 @@ begin
     );
 
   u_e2m: entity work.ex2_mem_reg
+    generic map (DATAPATH_RESET => false)
     port map (
       clk          => clk,
       clr          => reset_clr,
-      ex2_res_in   => e1e2_res,
+      ex2_res_in   => wdata,
       mem_addr_in  => mem_addr,
-      wdata_in     => wdata,
+      wdata_in     => ZERO32,
       rd_in        => e1e2_rd,
       int_idx_in   => e1e2_int_idx,
       valid_in     => e1e2_valid,
@@ -567,7 +637,7 @@ begin
       wb_ctrl_in   => e1e2_wb_ctrl,
       e2m_res      => e2m_res,
       e2m_mem_addr => e2m_mem_addr,
-      e2m_wdata    => e2m_wdata,
+      e2m_wdata    => open,
       e2m_rd       => e2m_rd,
       e2m_int_idx  => e2m_int_idx,
       e2m_valid    => e2m_valid,
@@ -576,14 +646,17 @@ begin
     );
 
   -- Group G: MEM / WB
+  mwb_wb_ctrl_in <= e2m_wb_ctrl(W_REGW) & e2m_m2r_eff & e2m_wb_ctrl(W_OUT downto W_RTI);
+
   u_mwb: entity work.mem_wb_reg
+    generic map (DATAPATH_RESET => false)
     port map (
       clk         => clk,
       clr         => reset_clr,
       ex2_res_in  => e2m_res,
       rd_in       => e2m_rd,
       valid_in    => e2m_valid,
-      wb_ctrl_in  => e2m_wb_ctrl,
+      wb_ctrl_in  => mwb_wb_ctrl_in,
       mwb_res     => mwb_res,
       mwb_rd      => mwb_rd,
       mwb_valid   => mwb_valid,
@@ -610,7 +683,6 @@ begin
   mem_wr_eff   <= e2m_valid and e2m_m_ctrl(M_WR);
   mem_op       <= mem_rd_eff or mem_wr_eff;
   soft_int_eff <= e2m_valid and e2m_m_ctrl(M_SINT);
-  hw_int_eff   <= e2m_valid and e2m_m_ctrl(M_HINT);
   load_q       <= vec_pc_load or ret_wb_load;
   id_valid_eff <= ifid_valid or use_hold or hwint_inject;
   pipe_empty   <= not(ifid_valid or use_hold or idex_valid or e1e2_valid or e2m_valid or mwb_valid);

@@ -15,23 +15,24 @@ entity sp_unit is
 end entity sp_unit;
 
 architecture rtl of sp_unit is
-  signal sp_reg  : std_logic_vector(31 downto 0) := SP_INIT_VAL;
-  signal sp_calc : std_logic_vector(31 downto 0);
+  signal sp_reg   : std_logic_vector(11 downto 0) := SP_INIT_VAL(11 downto 0);
+  signal sp_delta : std_logic_vector(11 downto 0);
+  signal sp_calc  : std_logic_vector(11 downto 0);
 begin
-  sp_calc <= std_logic_vector(unsigned(sp_reg) + 1) when sp_inc = '1' else
-             std_logic_vector(unsigned(sp_reg) - 1);
+  sp_delta <= x"001" when sp_inc = '1' else x"FFF";
+  sp_calc  <= std_logic_vector(unsigned(sp_reg) + unsigned(sp_delta));
 
   p_sp : process (clk)
   begin
     if rising_edge(clk) then
       if clr = '1' then
-        sp_reg <= SP_INIT_VAL;
+        sp_reg <= SP_INIT_VAL(11 downto 0);
       elsif sp_we = '1' then
         sp_reg <= sp_calc;
       end if;
     end if;
   end process p_sp;
 
-  sp_old  <= sp_reg;
-  sp_next <= sp_calc;
+  sp_old  <= x"00000" & sp_reg;
+  sp_next <= x"00000" & sp_calc;
 end architecture rtl;

@@ -95,7 +95,7 @@ begin
     id_hlt_now or freeze or vec_sel or drain;
   hold_latch <= (id_stall_s or swap_uop1_fire) and ifid_valid and (not use_hold) and (not taken);
   id_flush <= (taken or id_stall_s or word1_capture or (not eff_valid) or ret_hold or
-    hlt_active or (wait_imm and (not eff_valid))) and (not hwint_inject);
+    hlt_active) and (not hwint_inject);
   w1_en <= word1_capture;
   swap_adv <= swap_uop1_fire;
 

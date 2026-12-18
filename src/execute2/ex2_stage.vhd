@@ -32,7 +32,6 @@ architecture rtl of ex2_stage is
   signal sp_we_g     : std_logic;
   signal clr_flg_eff : std_logic;
   signal ccr_s       : std_logic_vector(3 downto 0);
-  signal saved_ccr_s : std_logic_vector(3 downto 0);
   signal sp_old_s    : std_logic_vector(31 downto 0);
   signal sp_next_s   : std_logic_vector(31 downto 0);
 begin
@@ -67,7 +66,7 @@ begin
       save_ccr    => save_ccr_g,
       rti_en      => rti_en,
       ccr         => ccr_s,
-      saved_ccr   => saved_ccr_s
+      saved_ccr   => open
     );
 
   u_sp: entity work.sp_unit

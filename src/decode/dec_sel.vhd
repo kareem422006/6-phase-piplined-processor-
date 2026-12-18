@@ -24,33 +24,34 @@ entity dec_sel is
 end entity;
 
 architecture rtl of dec_sel is
-  signal inst_hold_reg : std_logic_vector(31 downto 0) := (others => '0');
-  signal word1_reg     : std_logic_vector(15 downto 0) := (others => '0');
-  signal eff_inst      : std_logic_vector(31 downto 0);
-  signal dec_hi        : std_logic_vector(15 downto 0);
-  signal rdst_s        : std_logic_vector(2 downto 0);
-  signal rsrc1_s       : std_logic_vector(2 downto 0);
+  signal hi_reg  : std_logic_vector(15 downto 0) := (others => '0');
+  signal lo_reg  : std_logic_vector(15 downto 0) := (others => '0');
+  signal dec_hi  : std_logic_vector(15 downto 0);
+  signal rdst_s  : std_logic_vector(2 downto 0);
+  signal rsrc1_s : std_logic_vector(2 downto 0);
 begin
-  eff_inst <= inst_hold_reg when use_hold = '1' else ram_q;
-
   p_regs: process (clk)
   begin
     if rising_edge(clk) then
       if clr = '1' then
-        inst_hold_reg <= (others => '0');
-        word1_reg <= (others => '0');
+        hi_reg <= (others => '0');
+        lo_reg <= (others => '0');
       else
-        if hold_latch = '1' then
-          inst_hold_reg <= ram_q;
-        end if;
         if w1_en = '1' then
-          word1_reg <= eff_inst(31 downto 16);
+          if use_hold = '0' then
+            hi_reg <= ram_q(31 downto 16);
+          end if;
+        elsif hold_latch = '1' and wait_imm = '0' then
+          hi_reg <= ram_q(31 downto 16);
+        end if;
+        if hold_latch = '1' then
+          lo_reg <= ram_q(15 downto 0);
         end if;
       end if;
     end if;
   end process;
 
-  dec_hi   <= word1_reg when wait_imm = '1' else eff_inst(31 downto 16);
+  dec_hi   <= hi_reg when (wait_imm = '1' or use_hold = '1') else ram_q(31 downto 16);
   opcode   <= dec_hi(15 downto 11);
   rdst_s   <= dec_hi(10 downto 8);
   rsrc1_s  <= dec_hi(7 downto 5);
@@ -59,6 +60,6 @@ begin
   rsrc2    <= dec_hi(4 downto 2);
   two_word <= dec_hi(1);
   int_idx  <= dec_hi(0);
-  imm16    <= eff_inst(15 downto 0);
+  imm16    <= lo_reg when use_hold = '1' else ram_q(15 downto 0);
   rd_out   <= rsrc1_s when swap_state = '1' else rdst_s;
 end architecture;

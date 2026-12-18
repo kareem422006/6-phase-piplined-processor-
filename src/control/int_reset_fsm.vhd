@@ -26,6 +26,8 @@ end entity;
 
 architecture rtl of int_reset_fsm is
   type st is (S_RST0, S_RST1, S_RUN, S_INT_VEC, S_VEC_LOAD, S_DRAIN, S_T0, S_T1, S_T2, S_T3, S_T4, S_T5);
+  attribute syn_encoding : string;
+  attribute syn_encoding of st : type is "sequential";
   signal state         : st        := S_RST0;
   signal next_state    : st        := S_RST0;
   signal intr_pending  : std_logic := '0';

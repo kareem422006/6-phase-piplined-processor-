@@ -21,22 +21,22 @@ entity ccr_unit is
 end entity;
 
 architecture rtl of ccr_unit is
-  signal ccr_reg       : std_logic_vector(3 downto 0) := "0000";
-  signal saved_ccr_reg : std_logic_vector(3 downto 0) := "0000";
+  signal ccr_reg       : std_logic_vector(2 downto 0) := "000";
+  signal saved_ccr_reg : std_logic_vector(2 downto 0) := "000";
 begin
   p_ccr: process (clk)
   begin
     if rising_edge(clk) then
       if clr = '1' then
-        ccr_reg <= "0000";
-        saved_ccr_reg <= "0000";
+        ccr_reg <= "000";
+        saved_ccr_reg <= "000";
       else
         if save_ccr = '1' then
           saved_ccr_reg <= ccr_reg;
         end if;
 
         if rti_en = '1' then
-          ccr_reg <= '0' & saved_ccr_reg(2 downto 0);
+          ccr_reg <= saved_ccr_reg;
         else
           if flag_we(0) = '1' then
             ccr_reg(CCR_Z) <= z_in;
@@ -56,12 +56,11 @@ begin
               when others => null;
             end case;
           end if;
-          ccr_reg(3) <= '0';
         end if;
       end if;
     end if;
   end process;
 
-  ccr       <= ccr_reg;
-  saved_ccr <= saved_ccr_reg;
+  ccr       <= '0' & ccr_reg;
+  saved_ccr <= '0' & saved_ccr_reg;
 end architecture;

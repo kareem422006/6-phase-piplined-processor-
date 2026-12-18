@@ -11,7 +11,8 @@ entity sign_zero_ext is
 end entity;
 
 architecture rtl of sign_zero_ext is
+  signal sign_bit : std_logic;
 begin
-  imm32 <= (x"0000" & imm16) when ext_op = '1' else
-           ((15 downto 0 => imm16(15)) & imm16);
+  sign_bit <= '0' when ext_op = '1' else imm16(15);
+  imm32    <= (15 downto 0 => sign_bit) & imm16;
 end architecture;

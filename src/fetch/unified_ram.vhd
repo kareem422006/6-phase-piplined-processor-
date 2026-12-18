@@ -8,7 +8,7 @@ library ieee;
 
 entity unified_ram is
   generic (
-    INIT_FILE : string := ""
+    INIT_FILE : string := "NONE"
   );
   port (
     clk   : in  std_logic;
@@ -46,7 +46,7 @@ architecture rtl of unified_ram is
     variable nib   : integer;
     variable ndig  : natural;
   begin
-    if filename'length > 0 then
+    if (filename'length > 0) and (filename /= "NONE") then
       file_open(fstat, f, filename, read_mode);
       if fstat = open_ok then
         while (not endfile(f)) and (idx < 4096) loop

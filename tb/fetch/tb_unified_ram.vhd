@@ -32,7 +32,7 @@ begin
 
   dut_empty: entity work.unified_ram
     generic map (
-      INIT_FILE => ""
+      INIT_FILE => "NONE"
     )
     port map (
       clk   => clk,
@@ -53,7 +53,7 @@ begin
       end if;
     end procedure;
   begin
-    -- T01 & T06: Initialization from .mem file and empty INIT_FILE
+    -- T01 & T06: Initialization from .mem file and "NONE" INIT_FILE
     wait until falling_edge(clk);
     addr <= x"000";
     we <= '0';

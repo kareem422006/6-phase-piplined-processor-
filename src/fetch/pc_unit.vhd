@@ -19,12 +19,14 @@ entity pc_unit is
 end entity;
 
 architecture rtl of pc_unit is
-  signal pc_reg    : std_logic_vector(31 downto 0) := (others => '0');
-  signal pc_plus_1 : std_logic_vector(31 downto 0);
+  signal pc_reg    : std_logic_vector(11 downto 0) := (others => '0');
+  signal pc_plus_1 : std_logic_vector(11 downto 0);
+  signal pc_ret_12 : std_logic_vector(11 downto 0);
 begin
   pc_plus_1 <= std_logic_vector(unsigned(pc_reg) + 1);
-  pc_ret    <= pc_reg when hwint_pcsave = '1' else pc_plus_1;
-  pc        <= pc_reg;
+  pc_ret_12 <= pc_reg when hwint_pcsave = '1' else pc_plus_1;
+  pc        <= x"00000" & pc_reg;
+  pc_ret    <= x"00000" & pc_ret_12;
 
   p_pc: process (clk)
   begin
@@ -32,9 +34,9 @@ begin
       if clr = '1' then
         pc_reg <= (others => '0');
       elsif load_q = '1' then
-        pc_reg <= x"00000" & q_addr;
+        pc_reg <= q_addr;
       elsif taken = '1' then
-        pc_reg <= x"00000" & br_target;
+        pc_reg <= br_target;
       elsif pc_en = '1' then
         pc_reg <= pc_plus_1;
       end if;

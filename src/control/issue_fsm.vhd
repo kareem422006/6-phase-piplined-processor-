@@ -28,6 +28,8 @@ end entity;
 
 architecture rtl of issue_fsm is
   type st is (S_NORMAL, S_WAIT_IMM, S_RET_INT_HOLD, S_HALT);
+  attribute syn_encoding : string;
+  attribute syn_encoding of st : type is "sequential";
   signal state        : st        := S_NORMAL;
   signal next_state   : st        := S_NORMAL;
   signal use_hold_reg : std_logic := '0';
