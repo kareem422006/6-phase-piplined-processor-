@@ -135,6 +135,18 @@ package proc_pkg is
   constant WB_OUT  : std_logic_vector(2 downto 0) := "100";
   constant WB_RTI  : std_logic_vector(2 downto 0) := "101";
 
+  -- Compact 3-bit merged MEM+WB encoding mw_op(2:0)
+  -- "000".."101" match WB_NONE..WB_RTI verbatim;
+  -- "110" = MEM_WR + WB_NONE, "111" = MEM_SINT + WB_NONE
+  constant MW_NONE : std_logic_vector(2 downto 0) := "000";
+  constant MW_RET  : std_logic_vector(2 downto 0) := "001";
+  constant MW_REG  : std_logic_vector(2 downto 0) := "010";
+  constant MW_LOAD : std_logic_vector(2 downto 0) := "011";
+  constant MW_OUT  : std_logic_vector(2 downto 0) := "100";
+  constant MW_RTI  : std_logic_vector(2 downto 0) := "101";
+  constant MW_WR   : std_logic_vector(2 downto 0) := "110";
+  constant MW_SINT : std_logic_vector(2 downto 0) := "111";
+
   -- Forwarding encodings
   constant FWD_IDEX : std_logic_vector(1 downto 0) := "00";
   constant FWD_E1E2 : std_logic_vector(1 downto 0) := "01";

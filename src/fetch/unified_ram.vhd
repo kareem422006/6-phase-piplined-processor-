@@ -86,6 +86,8 @@ architecture rtl of unified_ram is
     := init_ram(INIT_FILE)
   -- synthesis translate_on
     ;
+  attribute ramstyle : string;
+  attribute ramstyle of ram : signal is "M10K";
   signal q_reg : std_logic_vector(31 downto 0) := (others => '0');
 begin
   p_ram: process (clk)

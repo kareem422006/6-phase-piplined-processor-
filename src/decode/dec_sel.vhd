@@ -3,6 +3,10 @@ library ieee;
   use work.proc_pkg.all;
 
 entity dec_sel is
+  generic (
+    DATAPATH_RESET : boolean := true;
+    KEEP_TWO_WORD  : boolean := true
+  );
   port (
     clk        : in  std_logic;
     clr        : in  std_logic;
@@ -24,34 +28,75 @@ entity dec_sel is
 end entity;
 
 architecture rtl of dec_sel is
-  signal hi_reg  : std_logic_vector(15 downto 0) := (others => '0');
-  signal lo_reg  : std_logic_vector(15 downto 0) := (others => '0');
-  signal dec_hi  : std_logic_vector(15 downto 0);
-  signal rdst_s  : std_logic_vector(2 downto 0);
-  signal rsrc1_s : std_logic_vector(2 downto 0);
+  signal hi_en      : std_logic;
+  signal hi_reg_top : std_logic_vector(13 downto 0) := (others => '0');
+  signal hi_reg_0   : std_logic                     := '0';
+  signal lo_reg     : std_logic_vector(15 downto 0) := (others => '0');
+  signal dec_hi     : std_logic_vector(15 downto 0);
+  signal rdst_s     : std_logic_vector(2 downto 0);
+  signal rsrc1_s    : std_logic_vector(2 downto 0);
 begin
-  p_regs: process (clk)
-  begin
-    if rising_edge(clk) then
-      if clr = '1' then
-        hi_reg <= (others => '0');
-        lo_reg <= (others => '0');
-      else
-        if w1_en = '1' then
-          if use_hold = '0' then
-            hi_reg <= ram_q(31 downto 16);
+  hi_en <= (w1_en and (not use_hold)) or (hold_latch and (not wait_imm));
+
+  g_rst: if DATAPATH_RESET generate
+    p_regs: process (clk)
+    begin
+      if rising_edge(clk) then
+        if clr = '1' then
+          hi_reg_top <= (others => '0');
+          hi_reg_0   <= '0';
+          lo_reg     <= (others => '0');
+        else
+          if hi_en = '1' then
+            hi_reg_top <= ram_q(31 downto 18);
+            hi_reg_0   <= ram_q(16);
           end if;
-        elsif hold_latch = '1' and wait_imm = '0' then
-          hi_reg <= ram_q(31 downto 16);
+          if hold_latch = '1' then
+            lo_reg <= ram_q(15 downto 0);
+          end if;
+        end if;
+      end if;
+    end process;
+  end generate;
+
+  g_norst: if not DATAPATH_RESET generate
+    p_regs: process (clk)
+    begin
+      if rising_edge(clk) then
+        if hi_en = '1' then
+          hi_reg_top <= ram_q(31 downto 18);
+          hi_reg_0   <= ram_q(16);
         end if;
         if hold_latch = '1' then
           lo_reg <= ram_q(15 downto 0);
         end if;
       end if;
-    end if;
-  end process;
+    end process;
+  end generate;
 
-  dec_hi   <= hi_reg when (wait_imm = '1' or use_hold = '1') else ram_q(31 downto 16);
+  g_2w: if KEEP_TWO_WORD generate
+    signal hi_reg_1 : std_logic := '0';
+  begin
+    p_2w: process (clk)
+    begin
+      if rising_edge(clk) then
+        if DATAPATH_RESET and clr = '1' then
+          hi_reg_1 <= '0';
+        elsif hi_en = '1' then
+          hi_reg_1 <= ram_q(17);
+        end if;
+      end if;
+    end process;
+    dec_hi(1) <= hi_reg_1 when (wait_imm = '1' or use_hold = '1') else ram_q(17);
+  end generate;
+
+  g_no2w: if not KEEP_TWO_WORD generate
+    dec_hi(1) <= '0';
+  end generate;
+
+  dec_hi(15 downto 2) <= hi_reg_top when (wait_imm = '1' or use_hold = '1') else ram_q(31 downto 18);
+  dec_hi(0)           <= hi_reg_0   when (wait_imm = '1' or use_hold = '1') else ram_q(16);
+
   opcode   <= dec_hi(15 downto 11);
   rdst_s   <= dec_hi(10 downto 8);
   rsrc1_s  <= dec_hi(7 downto 5);

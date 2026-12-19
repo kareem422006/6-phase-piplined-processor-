@@ -3,6 +3,9 @@ library ieee;
   use work.proc_pkg.all;
 
 entity ex1_ex2_reg is
+  generic (
+    KEEP_M_OP : boolean := true
+  );
   port (
     clk                 : in  std_logic;
     clr                 : in  std_logic;
@@ -46,7 +49,6 @@ architecture rtl of ex1_ex2_reg is
   signal rd_r             : std_logic_vector(2 downto 0)  := (others => '0');
   signal valid_r          : std_logic                     := '0';
   signal ex2_op_r         : std_logic_vector(3 downto 0)  := (others => '0');
-  signal m_op_r           : std_logic_vector(1 downto 0)  := (others => '0');
   signal wb_op_r          : std_logic_vector(2 downto 0)  := (others => '0');
   signal pred_taken_r     : std_logic                     := '0';
   signal pred_tgt_match_r : std_logic                     := '0';
@@ -68,12 +70,27 @@ begin
       c_r              <= c_in;
       rd_r             <= rd_in;
       ex2_op_r         <= ex2_op_in;
-      m_op_r           <= m_op_in;
       wb_op_r          <= wb_op_in;
       pred_taken_r     <= pred_taken_in;
       pred_tgt_match_r <= pred_tgt_match_in;
     end if;
   end process;
+
+  g_mop: if KEEP_M_OP generate
+    signal m_op_r : std_logic_vector(1 downto 0) := (others => '0');
+  begin
+    p_mop: process (clk)
+    begin
+      if rising_edge(clk) then
+        m_op_r <= m_op_in;
+      end if;
+    end process;
+    e1e2_m_op <= m_op_r;
+  end generate;
+
+  g_nomop: if not KEEP_M_OP generate
+    e1e2_m_op <= (others => '0');
+  end generate;
 
   e1e2_res            <= res_r;
   e1e2_addr_imm       <= addr_imm_r;
@@ -84,7 +101,6 @@ begin
   e1e2_rd             <= rd_r;
   e1e2_valid          <= valid_r;
   e1e2_ex2_op         <= ex2_op_r;
-  e1e2_m_op           <= m_op_r;
   e1e2_wb_op          <= wb_op_r;
   e1e2_pred_taken     <= pred_taken_r;
   e1e2_pred_tgt_match <= pred_tgt_match_r;

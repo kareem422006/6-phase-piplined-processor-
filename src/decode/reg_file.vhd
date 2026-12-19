@@ -47,65 +47,52 @@ begin
   end generate;
 
   g_sync: if SYNC_READ generate
-    signal regs_a     : rf_t := (others => (others => '0'));
-    signal regs_b     : rf_t := (others => (others => '0'));
-    signal raddr1_reg : std_logic_vector(2 downto 0) := (others => '0');
-    signal raddr2_reg : std_logic_vector(2 downto 0) := (others => '0');
-    signal qa_raw     : std_logic_vector(31 downto 0);
-    signal qb_raw     : std_logic_vector(31 downto 0);
-    signal valid_mask : std_logic_vector(7 downto 0) := (others => '0');
-    signal vld1_q     : std_logic                    := '0';
-    signal vld2_q     : std_logic                    := '0';
+    signal regs_a : rf_t := (others => (others => '0'));
+    signal regs_b : rf_t := (others => (others => '0'));
+    attribute ramstyle : string;
+    attribute ramstyle of regs_a : signal is "M10K, no_rw_check";
+    attribute ramstyle of regs_b : signal is "M10K, no_rw_check";
+    signal wr_clk : std_logic;
+    signal qa_raw : std_logic_vector(31 downto 0) := (others => '0');
+    signal qb_raw : std_logic_vector(31 downto 0) := (others => '0');
   begin
-    p_ram_a: process (clk)
+    -- Dual-clock SDP M10K: write on falling edge of clk, read on rising edge of clk.
+    -- Eliminates read-during-write bypass registers and valid_mask zeroing muxes.
+    wr_clk <= not clk;
+
+    p_wr_a: process (wr_clk)
     begin
-      if rising_edge(clk) then
-        if we = '1' then
+      if rising_edge(wr_clk) then
+        if we = '1' and clr = '0' then
           regs_a(to_integer(unsigned(wr_addr))) <= wr_data;
         end if;
-        raddr1_reg <= rsrc1;
       end if;
     end process;
 
-    p_ram_b: process (clk)
+    p_rd_a: process (clk)
     begin
       if rising_edge(clk) then
-        if we = '1' then
+        qa_raw <= regs_a(to_integer(unsigned(rsrc1)));
+      end if;
+    end process;
+
+    p_wr_b: process (wr_clk)
+    begin
+      if rising_edge(wr_clk) then
+        if we = '1' and clr = '0' then
           regs_b(to_integer(unsigned(wr_addr))) <= wr_data;
         end if;
-        raddr2_reg <= rsrc2;
       end if;
     end process;
 
-    qa_raw <= regs_a(to_integer(unsigned(raddr1_reg)));
-    qb_raw <= regs_b(to_integer(unsigned(raddr2_reg)));
-
-    p_ctrl: process (clk)
+    p_rd_b: process (clk)
     begin
       if rising_edge(clk) then
-        if clr = '1' then
-          valid_mask <= (others => '0');
-          vld1_q     <= '0';
-          vld2_q     <= '0';
-        else
-          if we = '1' then
-            valid_mask(to_integer(unsigned(wr_addr))) <= '1';
-          end if;
-          if we = '1' and wr_addr = rsrc1 then
-            vld1_q <= '1';
-          else
-            vld1_q <= valid_mask(to_integer(unsigned(rsrc1)));
-          end if;
-          if we = '1' and wr_addr = rsrc2 then
-            vld2_q <= '1';
-          else
-            vld2_q <= valid_mask(to_integer(unsigned(rsrc2)));
-          end if;
-        end if;
+        qb_raw <= regs_b(to_integer(unsigned(rsrc2)));
       end if;
     end process;
 
-    rd1 <= qa_raw when vld1_q = '1' else (others => '0');
-    rd2 <= qb_raw when vld2_q = '1' else (others => '0');
+    rd1 <= qa_raw;
+    rd2 <= qb_raw;
   end generate;
 end architecture;

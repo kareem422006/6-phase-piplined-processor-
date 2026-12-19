@@ -3,6 +3,9 @@ library ieee;
   use work.proc_pkg.all;
 
 entity ex1_stage is
+  generic (
+    EXT_MASK : boolean := false
+  );
   port (
     idex_a        : in  std_logic_vector(31 downto 0);
     idex_b        : in  std_logic_vector(31 downto 0);
@@ -14,6 +17,8 @@ entity ex1_stage is
     fwd_a         : in  std_logic_vector(1 downto 0);
     fwd_b         : in  std_logic_vector(1 downto 0);
     in_port       : in  std_logic_vector(31 downto 0);
+    sh_mask_in    : in  std_logic_vector(31 downto 0) := (others => '0');
+    shr_zero_in   : in  std_logic                     := '0';
     ex1_res       : out std_logic_vector(31 downto 0);
     b_fwd         : out std_logic_vector(31 downto 0);
     z             : out std_logic;
@@ -42,16 +47,21 @@ begin
   alu_b_s <= idex_imm32 when idex_ex1_ctrl(X1_SRCB) = '1' else b_fwd_s;
 
   u_alu: entity work.alu
+    generic map (
+      EXT_MASK => EXT_MASK
+    )
     port map (
-      a        => a_fwd_s,
-      b        => alu_b_s,
-      alu_func => idex_ex1_ctrl(X1_ALUOP_H downto X1_ALUOP_L),
-      in_port  => in_port,
-      in_sel   => idex_ex1_ctrl(X1_INSEL),
-      res      => ex1_res,
-      z        => z,
-      n        => n,
-      c        => c
+      a           => a_fwd_s,
+      b           => alu_b_s,
+      alu_func    => idex_ex1_ctrl(X1_ALUOP_H downto X1_ALUOP_L),
+      in_port     => in_port,
+      in_sel      => idex_ex1_ctrl(X1_INSEL),
+      sh_mask_in  => sh_mask_in,
+      shr_zero_in => shr_zero_in,
+      res         => ex1_res,
+      z           => z,
+      n           => n,
+      c           => c
     );
 
   b_fwd <= b_fwd_s;

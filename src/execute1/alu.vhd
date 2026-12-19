@@ -4,22 +4,61 @@ library ieee;
   use work.proc_pkg.all;
 
 entity alu is
+  generic (
+    EXT_MASK : boolean := false
+  );
   port (
-    a        : in  std_logic_vector(31 downto 0);
-    b        : in  std_logic_vector(31 downto 0);
-    alu_func : in  std_logic_vector(3 downto 0);
-    in_port  : in  std_logic_vector(31 downto 0) := (others => '0');
-    in_sel   : in  std_logic                     := '0';
-    res      : out std_logic_vector(31 downto 0);
-    z        : out std_logic;
-    n        : out std_logic;
-    c        : out std_logic
+    a           : in  std_logic_vector(31 downto 0);
+    b           : in  std_logic_vector(31 downto 0);
+    alu_func    : in  std_logic_vector(3 downto 0);
+    in_port     : in  std_logic_vector(31 downto 0) := (others => '0');
+    in_sel      : in  std_logic                     := '0';
+    sh_mask_in  : in  std_logic_vector(31 downto 0) := (others => '0');
+    shr_zero_in : in  std_logic                     := '0';
+    res         : out std_logic_vector(31 downto 0);
+    z           : out std_logic;
+    n           : out std_logic;
+    c           : out std_logic
   );
 end entity;
 
 architecture rtl of alu is
+  signal sh_mask_s  : std_logic_vector(31 downto 0);
+  signal shr_zero_s : std_logic;
+  signal sh_prod    : unsigned(63 downto 0);
+  attribute multstyle : string;
+  attribute multstyle of sh_prod : signal is "dsp";
 begin
-  p_alu: process (a, b, alu_func, in_port, in_sel)
+  g_int_mask: if not EXT_MASK generate
+    p_mask: process (b, alu_func)
+      variable shamt_i : natural range 0 to 31;
+      variable mask_v  : std_logic_vector(31 downto 0);
+    begin
+      shamt_i := to_integer(unsigned(b(4 downto 0)));
+      mask_v  := (others => '0');
+      if alu_func = ALU_SHR then
+        if shamt_i = 0 then
+          shr_zero_s <= '1';
+        else
+          shr_zero_s <= '0';
+          mask_v(32 - shamt_i) := '1';
+        end if;
+      else
+        shr_zero_s <= '0';
+        mask_v(shamt_i) := '1';
+      end if;
+      sh_mask_s <= mask_v;
+    end process;
+  end generate;
+
+  g_ext_mask: if EXT_MASK generate
+    sh_mask_s  <= sh_mask_in;
+    shr_zero_s <= shr_zero_in;
+  end generate;
+
+  sh_prod <= unsigned(a) * unsigned(sh_mask_s);
+
+  p_alu: process (a, b, alu_func, in_port, in_sel, sh_prod, shr_zero_s)
     variable f0_sel    : std_logic_vector(1 downto 0);
     variable f1_en     : std_logic;
     variable is_sub    : std_logic;
@@ -37,15 +76,10 @@ begin
     variable al_res  : std_logic_vector(31 downto 0);
     variable al_cout : std_logic;
 
-    variable shamt : std_logic_vector(4 downto 0);
-    variable sh1   : std_logic_vector(32 downto 0);
-    variable sh2   : std_logic_vector(32 downto 0);
-    variable sh3   : std_logic_vector(32 downto 0);
-
     variable res_v : std_logic_vector(31 downto 0);
     variable c_v   : std_logic;
   begin
-    -- Safe defaults match ALU_PSA (used for ALU_PSA and unused opcodes)
+    -- Safe defaults match ALU_PSA (used for ALU_PSA, SHR-by-0, and unused opcodes)
     f0_sel    := "00";
     f1_en     := '0';
     is_sub    := '-';
@@ -80,10 +114,12 @@ begin
         is_shift  := '1';
         is_shl    := '1';
       when ALU_SHR =>
-        f0_sel    := "--";
-        arith_cin := '-';
-        is_shift  := '1';
-        is_shl    := '0';
+        if shr_zero_s = '0' then
+          f0_sel    := "--";
+          arith_cin := '-';
+          is_shift  := '1';
+          is_shl    := '0';
+        end if;
       when others =>
         null;
     end case;
@@ -110,47 +146,7 @@ begin
     al_res  := std_logic_vector(ext_sum(32 downto 1));
     al_cout := ext_sum(33);
 
-    -- Fused bit-reversal + shift-by-16 stage into unified 33-bit barrel shifter
-    -- (sh3(0) is read only for SHL carry; SHR ignores sh3(0))
-    shamt := b(4 downto 0);
-    if shamt(4) = '1' then
-      sh1(0) := a(16);
-      for k in 1 to 16 loop
-        if is_shl = '1' then
-          sh1(k) := a(16 - k);
-        else
-          sh1(k) := a(k + 15);
-        end if;
-      end loop;
-      for k in 17 to 32 loop
-        sh1(k) := '0';
-      end loop;
-    else
-      sh1(0) := '0';
-      for k in 1 to 32 loop
-        if is_shl = '1' then
-          sh1(k) := a(32 - k);
-        else
-          sh1(k) := a(k - 1);
-        end if;
-      end loop;
-    end if;
-
-    case shamt(3 downto 2) is
-      when "01"   => sh2 := x"0" & sh1(32 downto 4);
-      when "10"   => sh2 := x"00" & sh1(32 downto 8);
-      when "11"   => sh2 := x"000" & sh1(32 downto 12);
-      when others => sh2 := sh1;
-    end case;
-
-    case shamt(1 downto 0) is
-      when "01"   => sh3 := '0' & sh2(32 downto 1);
-      when "10"   => sh3 := "00" & sh2(32 downto 2);
-      when "11"   => sh3 := "000" & sh2(32 downto 3);
-      when others => sh3 := sh2;
-    end case;
-
-    -- Final 4:1 output mux with folded SHL post-reversal and IN_PORT mux
+    -- Final 4:1 output mux with DSP-computed SHL/SHR and IN_PORT
     if in_sel = '1' then
       out_sel := "11";
     elsif is_shift = '0' then
@@ -161,19 +157,17 @@ begin
       out_sel := "10";
     end if;
 
-    for i in 0 to 31 loop
-      case out_sel is
-        when "00"   => res_v(i) := al_res(i);
-        when "01"   => res_v(i) := sh3(32 - i);
-        when "10"   => res_v(i) := sh3(i + 1);
-        when others => res_v(i) := in_port(i);
-      end case;
-    end loop;
+    case out_sel is
+      when "00"   => res_v := al_res;
+      when "01"   => res_v := std_logic_vector(sh_prod(31 downto 0));
+      when "10"   => res_v := std_logic_vector(sh_prod(63 downto 32));
+      when others => res_v := in_port;
+    end case;
 
     if is_arith = '1' then
       c_v := al_cout xor is_sub;
     elsif is_shift = '1' and is_shl = '1' then
-      c_v := sh3(0);
+      c_v := sh_prod(32);
     else
       c_v := '0';
     end if;

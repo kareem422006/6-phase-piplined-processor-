@@ -37,7 +37,8 @@ begin
       pred_taken   => pred_taken,
       pred_target  => pred_target,
       pc           => pc,
-      pc_ret       => pc_ret
+      pc_ret       => pc_ret,
+      pc_next      => open
     );
 
   p_stim: process
