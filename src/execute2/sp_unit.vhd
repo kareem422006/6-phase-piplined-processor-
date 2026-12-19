@@ -9,13 +9,13 @@ entity sp_unit is
     clr     : in  std_logic;
     sp_we   : in  std_logic;
     sp_inc  : in  std_logic;
-    sp_old  : out std_logic_vector(31 downto 0);
-    sp_next : out std_logic_vector(31 downto 0)
+    sp_old  : out std_logic_vector(11 downto 0);
+    sp_next : out std_logic_vector(11 downto 0)
   );
 end entity sp_unit;
 
 architecture rtl of sp_unit is
-  signal sp_reg   : std_logic_vector(11 downto 0) := SP_INIT_VAL(11 downto 0);
+  signal sp_reg   : std_logic_vector(11 downto 0) := SP_INIT_12;
   signal sp_delta : std_logic_vector(11 downto 0);
   signal sp_calc  : std_logic_vector(11 downto 0);
 begin
@@ -26,13 +26,13 @@ begin
   begin
     if rising_edge(clk) then
       if clr = '1' then
-        sp_reg <= SP_INIT_VAL(11 downto 0);
+        sp_reg <= SP_INIT_12;
       elsif sp_we = '1' then
         sp_reg <= sp_calc;
       end if;
     end if;
   end process p_sp;
 
-  sp_old  <= x"00000" & sp_reg;
-  sp_next <= x"00000" & sp_calc;
+  sp_old  <= sp_reg;
+  sp_next <= sp_calc;
 end architecture rtl;

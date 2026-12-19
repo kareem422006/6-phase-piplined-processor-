@@ -47,8 +47,8 @@ begin
   end generate;
 
   g_sync: if SYNC_READ generate
-    signal regs_a     : rf_t;
-    signal regs_b     : rf_t;
+    signal regs_a     : rf_t := (others => (others => '0'));
+    signal regs_b     : rf_t := (others => (others => '0'));
     signal raddr1_reg : std_logic_vector(2 downto 0) := (others => '0');
     signal raddr2_reg : std_logic_vector(2 downto 0) := (others => '0');
     signal qa_raw     : std_logic_vector(31 downto 0);
@@ -56,7 +56,6 @@ begin
     signal valid_mask : std_logic_vector(7 downto 0) := (others => '0');
     signal vld1_q     : std_logic                    := '0';
     signal vld2_q     : std_logic                    := '0';
-    signal sim_regs   : rf_t := (others => (others => '0'));
   begin
     p_ram_a: process (clk)
     begin
@@ -108,9 +107,5 @@ begin
 
     rd1 <= qa_raw when vld1_q = '1' else (others => '0');
     rd2 <= qb_raw when vld2_q = '1' else (others => '0');
-
-    g_sim_regs: for i in 0 to 7 generate
-      sim_regs(i) <= regs_a(i) when valid_mask(i) = '1' else (others => '0');
-    end generate;
   end generate;
 end architecture;

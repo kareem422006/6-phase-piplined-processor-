@@ -13,11 +13,11 @@ architecture tb of tb_if_id_reg is
   signal flush       : std_logic                     := '0';
   signal en          : std_logic                     := '0';
   signal pc_save_en  : std_logic                     := '0';
-  signal pc_ret_in        : std_logic_vector(31 downto 0) := (others => '0');
+  signal pc_ret_in        : std_logic_vector(11 downto 0) := (others => '0');
   signal valid_in         : std_logic                     := '0';
   signal pred_taken_in    : std_logic                     := '0';
   signal pred_target_in   : std_logic_vector(11 downto 0) := (others => '0');
-  signal ifid_pc_ret      : std_logic_vector(31 downto 0);
+  signal ifid_pc_ret      : std_logic_vector(11 downto 0);
   signal ifid_valid       : std_logic;
   signal ifid_pred_taken  : std_logic;
   signal ifid_pred_target : std_logic_vector(11 downto 0);
@@ -59,34 +59,34 @@ begin
     flush <= '0';
     en <= '1';
     pc_save_en <= '0';
-    pc_ret_in <= x"00000010";
+    pc_ret_in <= x"010";
     valid_in <= '1';
     pred_taken_in <= '1';
     pred_target_in <= x"123";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(ifid_pc_ret = x"00000010" and ifid_valid = '1' and ifid_pred_taken = '1' and ifid_pred_target = x"123",
+    check(ifid_pc_ret = x"010" and ifid_valid = '1' and ifid_pred_taken = '1' and ifid_pred_target = x"123",
           "T01 en='1' load failed");
 
     -- T02: en='0', flush='0', pc_save_en='0' holds both
     wait until falling_edge(clk);
     en <= '0';
-    pc_ret_in <= x"00000020";
+    pc_ret_in <= x"020";
     valid_in <= '0';
     pred_taken_in <= '0';
     pred_target_in <= x"456";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(ifid_pc_ret = x"00000010" and ifid_valid = '1' and ifid_pred_taken = '1' and ifid_pred_target = x"123",
+    check(ifid_pc_ret = x"010" and ifid_valid = '1' and ifid_pred_taken = '1' and ifid_pred_target = x"123",
           "T02 hold failed");
 
     -- T03: flush='1', en='0', pc_save_en='0' zeroes valid and holds pc_ret/pred (D-06)
     wait until falling_edge(clk);
     flush <= '1';
-    pc_ret_in <= x"00000030";
+    pc_ret_in <= x"030";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(ifid_valid = '0' and ifid_pc_ret = x"00000010" and ifid_pred_taken = '1' and ifid_pred_target = x"123",
+    check(ifid_valid = '0' and ifid_pc_ret = x"010" and ifid_pred_taken = '1' and ifid_pred_target = x"123",
           "T03 flush+hold pc_ret/pred failed");
 
     -- T04: flush='1', pc_save_en='1' zeroes valid and loads pc_ret_in (HWINT S_T0)
@@ -94,10 +94,10 @@ begin
     flush <= '1';
     en <= '0';
     pc_save_en <= '1';
-    pc_ret_in <= x"00000040";
+    pc_ret_in <= x"040";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(ifid_valid = '0' and ifid_pc_ret = x"00000040", "T04 flush+pc_save_en failed");
+    check(ifid_valid = '0' and ifid_pc_ret = x"040", "T04 flush+pc_save_en failed");
 
     -- T05: flush='1', en='1' zeroes valid and pred_taken (flush beats en)
     wait until falling_edge(clk);
@@ -106,12 +106,12 @@ begin
     pc_save_en <= '0';
     valid_in <= '1';
     pred_taken_in <= '1';
-    pc_ret_in <= x"00000050";
+    pc_ret_in <= x"050";
     wait until rising_edge(clk);
     wait for 1 ns;
     check(ifid_valid = '0' and ifid_pred_taken = '0', "T05 flush='1' did not beat en='1'");
 
-    -- T06: clr='1' beats all and zeroes all
+    -- T06: clr='1' beats all and clears control guards (valid, pred_taken)
     wait until falling_edge(clk);
     clr <= '1';
     flush <= '0';
@@ -120,11 +120,11 @@ begin
     valid_in <= '1';
     pred_taken_in <= '1';
     pred_target_in <= x"789";
-    pc_ret_in <= x"00000060";
+    pc_ret_in <= x"060";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(ifid_valid = '0' and ifid_pc_ret = x"00000000" and ifid_pred_taken = '0' and ifid_pred_target = x"000",
-          "T06 clr='1' did not beat all");
+    check(ifid_valid = '0' and ifid_pred_taken = '0',
+          "T06 clr='1' did not clear valid and pred_taken");
 
     if errors = 0 then
       report "TB_RESULT if_id_reg PASS" severity note;

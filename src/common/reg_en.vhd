@@ -22,11 +22,9 @@ end entity reg_en;
 architecture rtl of reg_en is
   signal q_reg : std_logic_vector(W - 1 downto 0) := RST_VAL(W - 1 downto 0);
 begin
-  -- synthesis translate_off
   assert (W >= 1) and (W <= 32)
     report "reg_en: generic W must be in 1..32 to match 32-bit RST_VAL"
     severity failure;
-  -- synthesis translate_on
 
   p_reg : process (clk)
   begin

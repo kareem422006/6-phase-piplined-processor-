@@ -7,6 +7,7 @@ package proc_pkg is
   constant REG_AW : natural := 3;
 
   constant SP_INIT_VAL : std_logic_vector(31 downto 0) := x"00000FFF";
+  constant SP_INIT_12  : std_logic_vector(11 downto 0) := x"FFF";
 
   subtype op_t is std_logic_vector(4 downto 0);
   constant OP_NOP  : op_t := "00000";
@@ -74,11 +75,48 @@ package proc_pkg is
   constant X2_WDSEL  : natural := 1;
   constant X2_SAVE   : natural := 0;
 
+  -- Compact 4-bit pipeline EX1 operation encoding ex1_op(3:0)
+  -- Bit 3 = SrcB (single wire); IN = "0101"; NoFwdEX1 is consumed in ID
+  constant EX1_ADD  : std_logic_vector(3 downto 0) := "0000";
+  constant EX1_SUB  : std_logic_vector(3 downto 0) := "0001";
+  constant EX1_AND  : std_logic_vector(3 downto 0) := "0010";
+  constant EX1_NOT  : std_logic_vector(3 downto 0) := "0011";
+  constant EX1_INC  : std_logic_vector(3 downto 0) := "0100";
+  constant EX1_IN   : std_logic_vector(3 downto 0) := "0101";
+  constant EX1_PSA  : std_logic_vector(3 downto 0) := "0110";
+  constant EX1_PSB  : std_logic_vector(3 downto 0) := "0111";
+  constant EX1_IADD : std_logic_vector(3 downto 0) := "1000";
+  constant EX1_SHL  : std_logic_vector(3 downto 0) := "1100";
+  constant EX1_SHR  : std_logic_vector(3 downto 0) := "1101";
+  constant EX1_LDM  : std_logic_vector(3 downto 0) := "1111";
+
+  -- Compact 4-bit pipeline EX2 operation encoding ex2_op(3:0)
+  -- Bit 3 = BrEn, Bit 2 = SP_We, Bits 1:0 = BrType / FlgSel,
+  -- WDataSel = b2 and b0 (CALL="1111", SP_SAVE="0101")
+  constant EX2_NONE    : std_logic_vector(3 downto 0) := "0000";
+  constant EX2_SETC    : std_logic_vector(3 downto 0) := "0001";
+  constant EX2_FWE_ZN  : std_logic_vector(3 downto 0) := "0010";
+  constant EX2_FWE_ZNC : std_logic_vector(3 downto 0) := "0011";
+  constant EX2_SP      : std_logic_vector(3 downto 0) := "0100";
+  constant EX2_SP_SAVE : std_logic_vector(3 downto 0) := "0101";
+  constant EX2_JZ      : std_logic_vector(3 downto 0) := "1000";
+  constant EX2_JN      : std_logic_vector(3 downto 0) := "1001";
+  constant EX2_JC      : std_logic_vector(3 downto 0) := "1010";
+  constant EX2_JMP     : std_logic_vector(3 downto 0) := "1011";
+  constant EX2_CALL    : std_logic_vector(3 downto 0) := "1111";
+
   -- m_ctrl(3:0)
   constant M_RD   : natural := 3;
   constant M_WR   : natural := 2;
   constant M_SINT : natural := 1;
   constant M_HINT : natural := 0;
+
+  -- Compact 2-bit pipeline MEM operation encoding m_op(1:0)
+  -- m_wr = b1, m_rd = (not b1) and b0, m_sint = b1 and b0, mem_op = b1 or b0
+  constant MEM_NONE : std_logic_vector(1 downto 0) := "00";
+  constant MEM_RD   : std_logic_vector(1 downto 0) := "01";
+  constant MEM_WR   : std_logic_vector(1 downto 0) := "10";
+  constant MEM_SINT : std_logic_vector(1 downto 0) := "11";
 
   -- wb_ctrl(4:0)
   constant W_REGW : natural := 4;
@@ -86,6 +124,16 @@ package proc_pkg is
   constant W_OUT  : natural := 2;
   constant W_RET  : natural := 1;
   constant W_RTI  : natural := 0;
+
+  -- Compact 3-bit pipeline WB operation encoding wb_op(2:0)
+  -- reg_w = b1, m2r = b1 and b0, wb_mux_sel = b0,
+  -- out_en = b2 and (not b0), ret_wb_load = (not b1) and b0, rti_en = b2 and b0
+  constant WB_NONE : std_logic_vector(2 downto 0) := "000";
+  constant WB_RET  : std_logic_vector(2 downto 0) := "001";
+  constant WB_REG  : std_logic_vector(2 downto 0) := "010";
+  constant WB_LOAD : std_logic_vector(2 downto 0) := "011";
+  constant WB_OUT  : std_logic_vector(2 downto 0) := "100";
+  constant WB_RTI  : std_logic_vector(2 downto 0) := "101";
 
   -- Forwarding encodings
   constant FWD_IDEX : std_logic_vector(1 downto 0) := "00";

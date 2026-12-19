@@ -8,6 +8,8 @@ entity alu is
     a        : in  std_logic_vector(31 downto 0);
     b        : in  std_logic_vector(31 downto 0);
     alu_func : in  std_logic_vector(3 downto 0);
+    in_port  : in  std_logic_vector(31 downto 0) := (others => '0');
+    in_sel   : in  std_logic                     := '0';
     res      : out std_logic_vector(31 downto 0);
     z        : out std_logic;
     n        : out std_logic;
@@ -17,7 +19,7 @@ end entity;
 
 architecture rtl of alu is
 begin
-  p_alu: process (a, b, alu_func)
+  p_alu: process (a, b, alu_func, in_port, in_sel)
     variable f0_sel    : std_logic_vector(1 downto 0);
     variable f1_en     : std_logic;
     variable is_sub    : std_logic;
@@ -25,6 +27,7 @@ begin
     variable is_arith  : std_logic;
     variable is_shift  : std_logic;
     variable is_shl    : std_logic;
+    variable out_sel   : std_logic_vector(1 downto 0);
 
     variable f0      : std_logic_vector(31 downto 0);
     variable f1      : std_logic_vector(31 downto 0);
@@ -35,7 +38,6 @@ begin
     variable al_cout : std_logic;
 
     variable shamt : std_logic_vector(4 downto 0);
-    variable sh0   : std_logic_vector(32 downto 0);
     variable sh1   : std_logic_vector(32 downto 0);
     variable sh2   : std_logic_vector(32 downto 0);
     variable sh3   : std_logic_vector(32 downto 0);
@@ -46,15 +48,16 @@ begin
     -- Safe defaults match ALU_PSA (used for ALU_PSA and unused opcodes)
     f0_sel    := "00";
     f1_en     := '0';
-    is_sub    := '0';
+    is_sub    := '-';
     arith_cin := '0';
     is_arith  := '0';
     is_shift  := '0';
-    is_shl    := '0';
+    is_shl    := '-';
 
     case alu_func is
       when ALU_ADD =>
         f1_en    := '1';
+        is_sub   := '0';
         is_arith := '1';
       when ALU_SUB =>
         f1_en     := '1';
@@ -62,6 +65,7 @@ begin
         arith_cin := '1';
         is_arith  := '1';
       when ALU_INC =>
+        is_sub    := '0';
         arith_cin := '1';
         is_arith  := '1';
       when ALU_AND =>
@@ -71,19 +75,24 @@ begin
       when ALU_PSB =>
         f0_sel := "11";
       when ALU_SHL =>
-        is_shift := '1';
-        is_shl   := '1';
+        f0_sel    := "--";
+        arith_cin := '-';
+        is_shift  := '1';
+        is_shl    := '1';
       when ALU_SHR =>
-        is_shift := '1';
+        f0_sel    := "--";
+        arith_cin := '-';
+        is_shift  := '1';
+        is_shl    := '0';
       when others =>
         null;
     end case;
 
     -- Shared arithmetic + bitwise logic unit (single 33-bit carry chain)
     case f0_sel is
-      when "00" => f0 := a;
-      when "01" => f0 := a and b;
-      when "10" => f0 := not a;
+      when "00"   => f0 := a;
+      when "01"   => f0 := a and b;
+      when "10"   => f0 := not a;
       when others => f0 := b;
     end case;
 
@@ -101,21 +110,30 @@ begin
     al_res  := std_logic_vector(ext_sum(32 downto 1));
     al_cout := ext_sum(33);
 
-    -- Unified 33-bit barrel shifter (bit-reversed right shift; sh3(0) = SHL carry)
-    shamt  := b(4 downto 0);
-    sh0(0) := '0';
-    for i in 0 to 31 loop
-      if is_shl = '1' then
-        sh0(i + 1) := a(31 - i);
-      else
-        sh0(i + 1) := a(i);
-      end if;
-    end loop;
-
+    -- Fused bit-reversal + shift-by-16 stage into unified 33-bit barrel shifter
+    -- (sh3(0) is read only for SHL carry; SHR ignores sh3(0))
+    shamt := b(4 downto 0);
     if shamt(4) = '1' then
-      sh1 := x"0000" & sh0(32 downto 16);
+      sh1(0) := a(16);
+      for k in 1 to 16 loop
+        if is_shl = '1' then
+          sh1(k) := a(16 - k);
+        else
+          sh1(k) := a(k + 15);
+        end if;
+      end loop;
+      for k in 17 to 32 loop
+        sh1(k) := '0';
+      end loop;
     else
-      sh1 := sh0;
+      sh1(0) := '0';
+      for k in 1 to 32 loop
+        if is_shl = '1' then
+          sh1(k) := a(32 - k);
+        else
+          sh1(k) := a(k - 1);
+        end if;
+      end loop;
     end if;
 
     case shamt(3 downto 2) is
@@ -132,20 +150,29 @@ begin
       when others => sh3 := sh2;
     end case;
 
-    -- Final 3:1 output mux with folded SHL post-reversal
+    -- Final 4:1 output mux with folded SHL post-reversal and IN_PORT mux
+    if in_sel = '1' then
+      out_sel := "11";
+    elsif is_shift = '0' then
+      out_sel := "00";
+    elsif is_shl = '1' then
+      out_sel := "01";
+    else
+      out_sel := "10";
+    end if;
+
     for i in 0 to 31 loop
-      if is_shift = '0' then
-        res_v(i) := al_res(i);
-      elsif is_shl = '1' then
-        res_v(i) := sh3(32 - i);
-      else
-        res_v(i) := sh3(i + 1);
-      end if;
+      case out_sel is
+        when "00"   => res_v(i) := al_res(i);
+        when "01"   => res_v(i) := sh3(32 - i);
+        when "10"   => res_v(i) := sh3(i + 1);
+        when others => res_v(i) := in_port(i);
+      end case;
     end loop;
 
     if is_arith = '1' then
       c_v := al_cout xor is_sub;
-    elsif is_shl = '1' then
+    elsif is_shift = '1' and is_shl = '1' then
       c_v := sh3(0);
     else
       c_v := '0';

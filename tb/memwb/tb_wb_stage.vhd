@@ -13,7 +13,7 @@ architecture tb of tb_wb_stage is
   signal mwb_res     : std_logic_vector(31 downto 0) := (others => '0');
   signal ram_q       : std_logic_vector(31 downto 0) := (others => '0');
   signal mwb_valid   : std_logic                     := '0';
-  signal mwb_wb_ctrl : std_logic_vector(4 downto 0)  := (others => '0');
+  signal mwb_wb_op   : std_logic_vector(2 downto 0)  := WB_NONE;
   signal wb_data     : std_logic_vector(31 downto 0);
   signal rf_we       : std_logic;
   signal ret_wb_load : std_logic;
@@ -30,7 +30,7 @@ begin
       mwb_res     => mwb_res,
       ram_q       => ram_q,
       mwb_valid   => mwb_valid,
-      mwb_wb_ctrl => mwb_wb_ctrl,
+      mwb_wb_op   => mwb_wb_op,
       wb_data     => wb_data,
       rf_we       => rf_we,
       ret_wb_load => ret_wb_load,
@@ -56,45 +56,52 @@ begin
     wait for 1 ns;
     check(out_port = x"00000000", "T01 clr failed");
 
-    -- T02: mem2reg='0' selects mwb_res; '1' selects ram_q
+    -- T02: WB_REG selects mwb_res; WB_LOAD selects ram_q
     wait until falling_edge(clk);
     clr <= '0';
     mwb_res <= x"11112222";
     ram_q <= x"33334444";
-    mwb_wb_ctrl <= "00000";
+    mwb_wb_op <= WB_REG;
     wait for 1 ns;
-    check(wb_data = x"11112222", "T02 mem2reg=0 failed");
+    check(wb_data = x"11112222", "T02 WB_REG failed");
 
-    mwb_wb_ctrl <= "01000"; -- W_M2R=1
+    mwb_wb_op <= WB_LOAD;
     wait for 1 ns;
-    check(wb_data = x"33334444", "T02 mem2reg=1 failed");
+    check(wb_data = x"33334444", "T02 WB_LOAD failed");
 
     -- T03: mwb_valid='0' forces rf_we=0, ret_wb_load=0, rti_en_eff=0, holds out_port
     mwb_valid <= '0';
-    mwb_wb_ctrl <= "11111";
+    mwb_wb_op <= WB_RTI;
     wait for 1 ns;
     check(rf_we = '0' and ret_wb_load = '0' and rti_en_eff = '0', "T03 valid=0 enables not 0");
+    mwb_wb_op <= WB_OUT;
     wait until rising_edge(clk);
     wait for 1 ns;
     check(out_port = x"00000000", "T03 valid=0 modified out_port");
 
-    -- T04: out_en='1', valid='1' latches wb_data into out_port on rising edge
+    -- T04: WB_OUT, valid='1' latches mwb_res into out_port on rising edge
     wait until falling_edge(clk);
     mwb_valid <= '1';
-    mwb_wb_ctrl <= "00100"; -- W_OUT=1
+    mwb_wb_op <= WB_OUT;
+    wait for 1 ns;
+    check(rf_we = '0' and ret_wb_load = '0' and rti_en_eff = '0', "T04 WB_OUT decode failed");
     wait until rising_edge(clk);
     wait for 1 ns;
     check(out_port = x"11112222", "T04 out_port latch failed");
 
-    -- T05: RET asserts ret_wb_load=1, rti_en_eff=0; RTI asserts both 1
+    -- T05: WB_RET asserts ret_wb_load=1, rti_en_eff=0; WB_RTI asserts both 1; WB_NONE all 0
     wait until falling_edge(clk);
-    mwb_wb_ctrl <= "00010"; -- W_RET=1
+    mwb_wb_op <= WB_RET;
     wait for 1 ns;
-    check(ret_wb_load = '1' and rti_en_eff = '0', "T05 RET failed");
+    check(rf_we = '0' and ret_wb_load = '1' and rti_en_eff = '0', "T05 WB_RET failed");
 
-    mwb_wb_ctrl <= "00001"; -- W_RTI=1
+    mwb_wb_op <= WB_RTI;
     wait for 1 ns;
-    check(ret_wb_load = '1' and rti_en_eff = '1', "T05 RTI failed");
+    check(rf_we = '0' and ret_wb_load = '1' and rti_en_eff = '1', "T05 WB_RTI failed");
+
+    mwb_wb_op <= WB_NONE;
+    wait for 1 ns;
+    check(rf_we = '0' and ret_wb_load = '0' and rti_en_eff = '0', "T05 WB_NONE failed");
 
     if errors = 0 then
       report "TB_RESULT wb_stage PASS" severity note;

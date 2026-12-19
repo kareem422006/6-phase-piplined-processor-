@@ -5,9 +5,9 @@ library ieee;
 
 entity ea_adder is
   port (
-    ex1_res  : in  std_logic_vector(31 downto 0);
-    b_fwd    : in  std_logic_vector(31 downto 0);
-    imm32    : in  std_logic_vector(31 downto 0);
+    ex1_res  : in  std_logic_vector(11 downto 0);
+    b_fwd    : in  std_logic_vector(11 downto 0);
+    imm12    : in  std_logic_vector(11 downto 0);
     sp_old   : in  std_logic_vector(11 downto 0);
     sp_next  : in  std_logic_vector(11 downto 0);
     ea_sel   : in  std_logic;
@@ -20,8 +20,8 @@ architecture rtl of ea_adder is
   signal ea_base : std_logic_vector(11 downto 0);
   signal ea      : std_logic_vector(11 downto 0);
 begin
-  ea_base <= b_fwd(11 downto 0) when ea_sel = '1' else ex1_res(11 downto 0);
-  ea      <= std_logic_vector(unsigned(ea_base) + unsigned(imm32(11 downto 0)));
+  ea_base <= b_fwd when ea_sel = '1' else ex1_res;
+  ea      <= std_logic_vector(unsigned(ea_base) + unsigned(imm12));
 
   with addr_src select
     mem_addr <= sp_old  when ADDR_SP_OLD,

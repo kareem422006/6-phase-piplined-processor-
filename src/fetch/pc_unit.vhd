@@ -15,8 +15,8 @@ entity pc_unit is
     hwint_pcsave : in  std_logic;
     pred_taken   : in  std_logic := '0';
     pred_target  : in  std_logic_vector(11 downto 0) := (others => '0');
-    pc           : out std_logic_vector(31 downto 0);
-    pc_ret       : out std_logic_vector(31 downto 0)
+    pc           : out std_logic_vector(11 downto 0);
+    pc_ret       : out std_logic_vector(11 downto 0)
   );
 end entity;
 
@@ -27,8 +27,8 @@ architecture rtl of pc_unit is
 begin
   pc_plus_1 <= std_logic_vector(unsigned(pc_reg) + 1);
   pc_ret_12 <= pc_reg when hwint_pcsave = '1' else pc_plus_1;
-  pc        <= x"00000" & pc_reg;
-  pc_ret    <= x"00000" & pc_ret_12;
+  pc        <= pc_reg;
+  pc_ret    <= pc_ret_12;
 
   p_pc: process (clk)
   begin

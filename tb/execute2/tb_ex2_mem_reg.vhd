@@ -8,25 +8,21 @@ end entity;
 architecture tb of tb_ex2_mem_reg is
   constant CLK_PERIOD : time := 10 ns;
 
-  signal clk         : std_logic                     := '0';
-  signal clr         : std_logic                     := '0';
-  signal ex2_res_in  : std_logic_vector(31 downto 0) := (others => '0');
-  signal mem_addr_in : std_logic_vector(11 downto 0) := (others => '0');
-  signal wdata_in    : std_logic_vector(31 downto 0) := (others => '0');
-  signal rd_in       : std_logic_vector(2 downto 0)  := (others => '0');
-  signal int_idx_in  : std_logic                     := '0';
-  signal valid_in    : std_logic                     := '0';
-  signal m_ctrl_in   : std_logic_vector(3 downto 0)  := (others => '0');
-  signal wb_ctrl_in  : std_logic_vector(4 downto 0)  := (others => '0');
+  signal clk          : std_logic                     := '0';
+  signal clr          : std_logic                     := '0';
+  signal ex2_data_in  : std_logic_vector(31 downto 0) := (others => '0');
+  signal mem_addr_in  : std_logic_vector(11 downto 0) := (others => '0');
+  signal rd_in        : std_logic_vector(2 downto 0)  := (others => '0');
+  signal valid_in     : std_logic                     := '0';
+  signal m_op_in      : std_logic_vector(1 downto 0)  := (others => '0');
+  signal wb_op_in     : std_logic_vector(2 downto 0)  := (others => '0');
 
-  signal e2m_res      : std_logic_vector(31 downto 0);
+  signal e2m_data     : std_logic_vector(31 downto 0);
   signal e2m_mem_addr : std_logic_vector(11 downto 0);
-  signal e2m_wdata    : std_logic_vector(31 downto 0);
   signal e2m_rd       : std_logic_vector(2 downto 0);
-  signal e2m_int_idx  : std_logic;
   signal e2m_valid    : std_logic;
-  signal e2m_m_ctrl   : std_logic_vector(3 downto 0);
-  signal e2m_wb_ctrl  : std_logic_vector(4 downto 0);
+  signal e2m_m_op     : std_logic_vector(1 downto 0);
+  signal e2m_wb_op    : std_logic_vector(2 downto 0);
   signal done         : boolean := false;
 begin
   clk <= not clk after CLK_PERIOD / 2 when not done else '0';
@@ -35,22 +31,18 @@ begin
     port map (
       clk          => clk,
       clr          => clr,
-      ex2_res_in   => ex2_res_in,
+      ex2_data_in  => ex2_data_in,
       mem_addr_in  => mem_addr_in,
-      wdata_in     => wdata_in,
       rd_in        => rd_in,
-      int_idx_in   => int_idx_in,
       valid_in     => valid_in,
-      m_ctrl_in    => m_ctrl_in,
-      wb_ctrl_in   => wb_ctrl_in,
-      e2m_res      => e2m_res,
+      m_op_in      => m_op_in,
+      wb_op_in     => wb_op_in,
+      e2m_data     => e2m_data,
       e2m_mem_addr => e2m_mem_addr,
-      e2m_wdata    => e2m_wdata,
       e2m_rd       => e2m_rd,
-      e2m_int_idx  => e2m_int_idx,
       e2m_valid    => e2m_valid,
-      e2m_m_ctrl   => e2m_m_ctrl,
-      e2m_wb_ctrl  => e2m_wb_ctrl
+      e2m_m_op     => e2m_m_op,
+      e2m_wb_op    => e2m_wb_op
     );
 
   p_stim: process
@@ -64,47 +56,45 @@ begin
       end if;
     end procedure;
   begin
-    -- T01: Normal latch of all 8 fields (90 bits)
+    -- T01: Normal latch of all 6 fields (53 bits)
     wait until falling_edge(clk);
     clr <= '0';
-    ex2_res_in <= x"AABBCCDD";
+    ex2_data_in <= x"AABBCCDD";
     mem_addr_in <= x"456";
-    wdata_in <= x"11223344";
     rd_in <= "110";
-    int_idx_in <= '1';
     valid_in <= '1';
-    m_ctrl_in <= "1100";
-    wb_ctrl_in <= "10101";
+    m_op_in <= "10";
+    wb_op_in <= "101";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(e2m_res = x"AABBCCDD" and e2m_mem_addr = x"456" and e2m_wdata = x"11223344" and e2m_rd = "110" and e2m_int_idx = '1' and e2m_valid = '1' and e2m_m_ctrl = "1100" and e2m_wb_ctrl = "10101",
+    check(e2m_data = x"AABBCCDD" and e2m_mem_addr = x"456" and e2m_rd = "110" and
+          e2m_valid = '1' and e2m_m_op = "10" and e2m_wb_op = "101",
           "T01 normal latch failed");
 
-    -- T02: clr='1' zeroes all outputs
+    -- T02: clr='1' clears valid_r (valid-gated datapath payloads do not reset)
     wait until falling_edge(clk);
     clr <= '1';
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(e2m_res = x"00000000" and e2m_mem_addr = x"000" and e2m_wdata = x"00000000" and e2m_rd = "000" and e2m_int_idx = '0' and e2m_valid = '0' and e2m_m_ctrl = "0000" and e2m_wb_ctrl = "00000",
-          "T02 clr='1' did not zero all outputs");
+    check(e2m_valid = '0', "T02 clr='1' did not clear e2m_valid");
 
     -- T03: Back-to-back updates
     wait until falling_edge(clk);
     clr <= '0';
-    ex2_res_in <= x"00000001";
+    ex2_data_in <= x"00000001";
     mem_addr_in <= x"FFF";
     valid_in <= '1';
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(e2m_res = x"00000001" and e2m_mem_addr = x"FFF" and e2m_valid = '1',
+    check(e2m_data = x"00000001" and e2m_mem_addr = x"FFF" and e2m_valid = '1',
           "T03 update 1 failed");
 
     wait until falling_edge(clk);
-    ex2_res_in <= x"00000002";
+    ex2_data_in <= x"00000002";
     mem_addr_in <= x"001";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(e2m_res = x"00000002" and e2m_mem_addr = x"001",
+    check(e2m_data = x"00000002" and e2m_mem_addr = x"001",
           "T03 update 2 failed");
 
     if errors = 0 then

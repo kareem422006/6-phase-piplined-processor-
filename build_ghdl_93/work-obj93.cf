@@ -1,213 +1,219 @@
 v 4
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/top/tb_processor.vhd" "8ea4afada14df11ba38ea2e89a9b2350a67f8bbd" "20261218161418.356":
-  entity tb_processor at 1( 0) + 0 on 150;
-  architecture tb of tb_processor at 14( 294) + 0 on 151;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/memwb/tb_mem_wb_reg.vhd" "ab97590253d6298f1c204b51e60935f18c734981" "20261218161418.308":
-  entity tb_mem_wb_reg at 1( 0) + 0 on 146;
-  architecture tb of tb_mem_wb_reg at 8( 115) + 0 on 147;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ex2_mem_reg.vhd" "d780ad6cea991725e9fb0e5a63168b5eb59355a4" "20261218161418.260":
-  entity tb_ex2_mem_reg at 1( 0) + 0 on 142;
-  architecture tb of tb_ex2_mem_reg at 8( 116) + 0 on 143;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_sp_unit.vhd" "defe510f0b117c0fc9617b480b87200b71442f41" "20261218161418.201":
-  entity tb_sp_unit at 1( 0) + 0 on 138;
-  architecture tb of tb_sp_unit at 8( 112) + 0 on 139;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_branch_unit.vhd" "b00e015389f70a95d42ff0361306f6e3e086d7b9" "20261218161418.154":
-  entity tb_branch_unit at 1( 0) + 0 on 134;
-  architecture tb of tb_branch_unit at 8( 116) + 0 on 135;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_ex1_ex2_reg.vhd" "5bdfbac2407d7d5ec1b7a279f745f4d7fc793f29" "20261218161418.103":
-  entity tb_ex1_ex2_reg at 1( 0) + 0 on 130;
-  architecture tb of tb_ex1_ex2_reg at 8( 116) + 0 on 131;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_alu_ctrl.vhd" "1efb7a5649f0999c4946f144df1387b977b046d6" "20261218161418.056":
-  entity tb_alu_ctrl at 1( 0) + 0 on 126;
-  architecture tb of tb_alu_ctrl at 9( 142) + 0 on 127;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_vector_gen.vhd" "9de20cafbfd02a5cc509703723273e2895322869" "20261218161418.006":
-  entity tb_vector_gen at 1( 0) + 0 on 122;
-  architecture tb of tb_vector_gen at 8( 115) + 0 on 123;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_swap_sequencer.vhd" "52ee30cf2ed523c1c4ff92d38df022b8642b176b" "20261218161417.956":
-  entity tb_swap_sequencer at 1( 0) + 0 on 118;
-  architecture tb of tb_swap_sequencer at 8( 119) + 0 on 119;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_hazard_unit.vhd" "9b176f556c2d37dab885294a820cf4d88efdcbe7" "20261218161417.889":
-  entity tb_hazard_unit at 1( 0) + 0 on 114;
-  architecture tb of tb_hazard_unit at 8( 116) + 0 on 115;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_ctrl_flush.vhd" "8d20cb2a085c361f34abf4cc650d1e2f17b5be50" "20261218161417.830":
-  entity tb_ctrl_flush at 1( 0) + 0 on 110;
-  architecture tb of tb_ctrl_flush at 8( 115) + 0 on 111;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_reg_file.vhd" "7e79cba316d4c76c11a9b671a725fe5eb44b7eae" "20261218161417.770":
-  entity tb_reg_file at 1( 0) + 0 on 106;
-  architecture tb of tb_reg_file at 9( 142) + 0 on 107;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_dec_sel.vhd" "6e89520af8e1ab0b00ab44d40199fba44c518ac1" "20261218161417.719":
-  entity tb_dec_sel at 1( 0) + 0 on 102;
-  architecture tb of tb_dec_sel at 8( 112) + 0 on 103;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_ram_addr_mux.vhd" "77496ccc78cc84cdafbd5044f7ffa227c1aa93ea" "20261218161417.675":
-  entity tb_ram_addr_mux at 1( 0) + 0 on 98;
-  architecture tb of tb_ram_addr_mux at 8( 117) + 0 on 99;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_unified_ram.vhd" "531e7868873a3d4fcb4b23e2dd5dda1215ec5fa1" "20261218161417.616":
-  entity tb_unified_ram at 1( 0) + 0 on 94;
-  architecture tb of tb_unified_ram at 8( 116) + 0 on 95;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_input_sync.vhd" "c8b2b04c63786c8c22e9f8d9b3315eb06d5cc8ba" "20261218161417.523":
-  entity tb_input_sync at 1( 0) + 0 on 90;
-  architecture tb of tb_input_sync at 8( 115) + 0 on 91;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_mux4.vhd" "149dbc711d4f70b09746d6f1b8710f039b2c45b9" "20261218161417.463":
-  entity tb_mux4 at 1( 0) + 0 on 86;
-  architecture tb of tb_mux4 at 8( 109) + 0 on 87;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_reg_en.vhd" "3e4eb4e3a5cbc7797a4c04368146c9887c713520" "20261218161417.386":
-  entity tb_reg_en at 1( 0) + 0 on 82;
-  architecture tb of tb_reg_en at 8( 111) + 0 on 83;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/memwb/wb_stage.vhd" "eb6a6f74f9dcf45c56efad1a406343dcb8698245" "20261218161417.326":
-  entity wb_stage at 1( 0) + 0 on 78;
-  architecture rtl of wb_stage at 21( 598) + 0 on 79;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ex2_stage.vhd" "188928871346fae9f46b0aff2d252fc089c5b003" "20261218161417.268":
-  entity ex2_stage at 1( 0) + 0 on 74;
-  architecture rtl of ex2_stage at 28( 973) + 0 on 75;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ea_adder.vhd" "feefed9661ae3a40530309c7558eded7873170f4" "20261218161417.200":
-  entity ea_adder at 1( 0) + 0 on 70;
-  architecture rtl of ea_adder at 19( 541) + 0 on 71;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ccr_unit.vhd" "66b0d34e556813ea3779a05f8340202f93a15ba5" "20261218161417.157":
-  entity ccr_unit at 1( 0) + 0 on 66;
-  architecture rtl of ccr_unit at 23( 643) + 0 on 67;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/ex1_stage.vhd" "561fa71e37c11c2eaa48189ce01e25a559c756f0" "20261218161417.116":
-  entity ex1_stage at 1( 0) + 0 on 62;
-  architecture rtl of ex1_stage at 25( 903) + 0 on 63;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/alu.vhd" "5e5de4d1ab517fbfa8280acdd56fdecc04517615" "20261218161417.071":
-  entity alu at 1( 0) + 0 on 58;
-  architecture rtl of alu at 18( 445) + 0 on 59;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/fwd_unit.vhd" "9ee03bb03a0dd096b1314b0bb5d62b37b3416605" "20261218161417.026":
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/top/tb_processor.vhd" "396d9dead97cd983b15c75a4be72001a94c313ea" "20261219031024.025":
+  entity tb_processor at 1( 0) + 0 on 154;
+  architecture tb of tb_processor at 14( 281) + 0 on 155;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/memwb/tb_mem_wb_reg.vhd" "1795ccea08a0e7d6a67f72375eb0be7973150193" "20261219031023.959":
+  entity tb_mem_wb_reg at 1( 0) + 0 on 150;
+  architecture tb of tb_mem_wb_reg at 8( 108) + 0 on 151;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ex2_mem_reg.vhd" "b6dc93126e35e02837871c91dda677214b6e2214" "20261219031023.893":
+  entity tb_ex2_mem_reg at 1( 0) + 0 on 146;
+  architecture tb of tb_ex2_mem_reg at 8( 109) + 0 on 147;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_sp_unit.vhd" "db9ba53698da5f6b0b2406ce51687c432dc0d313" "20261219031023.849":
+  entity tb_sp_unit at 1( 0) + 0 on 142;
+  architecture tb of tb_sp_unit at 8( 105) + 0 on 143;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_branch_unit.vhd" "7bbab402438cfc30d33d3fbde989390b7cf4b1f1" "20261219031023.804":
+  entity tb_branch_unit at 1( 0) + 0 on 138;
+  architecture tb of tb_branch_unit at 8( 109) + 0 on 139;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_ex1_ex2_reg.vhd" "9c9eb61df8349d6b0491d1d438f737a71c560bfb" "20261219031023.763":
+  entity tb_ex1_ex2_reg at 1( 0) + 0 on 134;
+  architecture tb of tb_ex1_ex2_reg at 8( 109) + 0 on 135;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_alu_ctrl.vhd" "51b349a2de36074c8cdd5e3bd5dbdfc65f4c28c4" "20261219031023.715":
+  entity tb_alu_ctrl at 1( 0) + 0 on 130;
+  architecture tb of tb_alu_ctrl at 9( 134) + 0 on 131;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_fwd_unit.vhd" "9ed3094424c6d34df01b8e6c5b99d0bff18ced00" "20261219031023.668":
+  entity tb_fwd_unit at 1( 0) + 0 on 126;
+  architecture tb of tb_fwd_unit at 8( 106) + 0 on 127;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_int_reset_fsm.vhd" "0384e2c47961aba857fa262545b2dd75e485aac3" "20261219031023.625":
+  entity tb_int_reset_fsm at 1( 0) + 0 on 122;
+  architecture tb of tb_int_reset_fsm at 8( 111) + 0 on 123;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_issue_fsm.vhd" "2823247d6597a50b19c23d7230cf4599a45e14a7" "20261219031023.580":
+  entity tb_issue_fsm at 1( 0) + 0 on 118;
+  architecture tb of tb_issue_fsm at 8( 107) + 0 on 119;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_id_ex1_reg.vhd" "d7b4ff813eefcca2d2abbe475fe21bebde6c794d" "20261219031023.541":
+  entity tb_id_ex1_reg at 1( 0) + 0 on 114;
+  architecture tb of tb_id_ex1_reg at 8( 108) + 0 on 115;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_sign_zero_ext.vhd" "763ae53b267fc770a45d33c932dc07e6b0c467d2" "20261219031023.489":
+  entity tb_sign_zero_ext at 1( 0) + 0 on 110;
+  architecture tb of tb_sign_zero_ext at 8( 111) + 0 on 111;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_decoder.vhd" "add25dbcdb8388a15eec3bc64faa3ab5c23aa66e" "20261219031023.433":
+  entity tb_decoder at 1( 0) + 0 on 106;
+  architecture tb of tb_decoder at 8( 105) + 0 on 107;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_if_id_reg.vhd" "1f46e62fbd54347dbecd62600d7b901554162342" "20261219031023.376":
+  entity tb_if_id_reg at 1( 0) + 0 on 102;
+  architecture tb of tb_if_id_reg at 8( 107) + 0 on 103;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_pc_unit.vhd" "8bbb40cc557ca0d54d35ce705b8796b53d1236c9" "20261219031023.320":
+  entity tb_pc_unit at 1( 0) + 0 on 98;
+  architecture tb of tb_pc_unit at 8( 105) + 0 on 99;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_edge_detect.vhd" "c7444859c836b9a795a6aef78fd6a097b6ddc263" "20261219031023.253":
+  entity tb_edge_detect at 1( 0) + 0 on 94;
+  architecture tb of tb_edge_detect at 8( 109) + 0 on 95;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_adder_n.vhd" "2220406281dea7500c8e6e8f9964d67b9cf3a0ee" "20261219031023.161":
+  entity tb_adder_n at 1( 0) + 0 on 90;
+  architecture tb of tb_adder_n at 8( 105) + 0 on 91;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_mux2.vhd" "9107427eed32fe614afb774660f36797c7ff90d1" "20261219031023.101":
+  entity tb_mux2 at 1( 0) + 0 on 86;
+  architecture tb of tb_mux2 at 8( 102) + 0 on 87;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/top/processor.vhd" "84e47e5e710085e8dc1ce7928a4a9c4415fbec05" "20261219031023.046":
+  entity processor at 1( 0) + 0 on 82;
+  architecture rtl of processor at 24( 614) + 0 on 83;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/memwb/mem_wb_reg.vhd" "b9cabd2923ddbcfbf0bafaf53bdea6efaf2bf5dc" "20261219031022.967":
+  entity mem_wb_reg at 1( 0) + 0 on 78;
+  architecture rtl of mem_wb_reg at 20( 554) + 0 on 79;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ex2_mem_reg.vhd" "1e9b3c7df002d62bbe21990eb92c0514723c2223" "20261219031022.903":
+  entity ex2_mem_reg at 1( 0) + 0 on 74;
+  architecture rtl of ex2_mem_reg at 24( 789) + 0 on 75;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/sp_unit.vhd" "4ca094c36879b5686e7d1b238bc9948cc656d82b" "20261219031022.842":
+  entity sp_unit at 1( 0) + 0 on 70;
+  architecture rtl of sp_unit at 17( 359) + 0 on 71;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/branch_unit.vhd" "5c5a55481c3a5a5ac4ba8ea41d1d5154fb7e298a" "20261219031022.772":
+  entity branch_unit at 1( 0) + 0 on 66;
+  architecture rtl of branch_unit at 23( 707) + 0 on 67;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/ex1_ex2_reg.vhd" "793a92359016b452bbbab0b1cc96c346c8e642a9" "20261219031022.717":
+  entity ex1_ex2_reg at 1( 0) + 0 on 62;
+  architecture rtl of ex1_ex2_reg at 39( 1594) + 0 on 63;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/alu_ctrl.vhd" "eccc9a3093cfaebe9136786ea8da745a950e305e" "20261219031022.677":
+  entity alu_ctrl at 1( 0) + 0 on 58;
+  architecture rtl of alu_ctrl at 12( 214) + 0 on 59;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/fwd_unit.vhd" "0383be15c51fdc799b9ea736d33342a27364387c" "20261219031022.631":
   entity fwd_unit at 1( 0) + 0 on 54;
-  architecture rtl of fwd_unit at 28( 942) + 0 on 55;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/int_reset_fsm.vhd" "3f06ac5816e2742f8e845549769bff1f42fb4466" "20261218161416.979":
+  architecture rtl of fwd_unit at 28( 915) + 0 on 55;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/int_reset_fsm.vhd" "4c0a7d60d9b9f42cfa1d6890c09eccbf07dcb8de" "20261219031022.580":
   entity int_reset_fsm at 1( 0) + 0 on 50;
-  architecture rtl of int_reset_fsm at 27( 778) + 0 on 51;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/issue_fsm.vhd" "9191272cb4b1fc232e68120d396e24462e9dbfbd" "20261218161416.923":
+  architecture rtl of int_reset_fsm at 27( 752) + 0 on 51;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/issue_fsm.vhd" "a053043192c55b6c72c14ddaa59009dd0b3dbac5" "20261219031022.532":
   entity issue_fsm at 1( 0) + 0 on 46;
-  architecture rtl of issue_fsm at 29( 772) + 0 on 47;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/id_ex1_reg.vhd" "50394123f5f92a7fc6aa99e108091954adb3fb72" "20261218161416.882":
+  architecture rtl of issue_fsm at 29( 744) + 0 on 47;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/id_ex1_reg.vhd" "bfaeb3b4fa2d44f9b04e176685cd1818426511c4" "20261219031022.482":
   entity id_ex1_reg at 1( 0) + 0 on 42;
-  architecture rtl of id_ex1_reg at 46( 1800) + 0 on 43;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/sign_zero_ext.vhd" "9c6d390f0d1baeecccdce05ec5f6f122d62ef6d9" "20261218161416.834":
+  architecture rtl of id_ex1_reg at 39( 1667) + 0 on 43;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/sign_zero_ext.vhd" "cb8fb003012fe6ccb27aa19a1f810fe6bce4c0f1" "20261219031022.426":
   entity sign_zero_ext at 1( 0) + 0 on 38;
-  architecture rtl of sign_zero_ext at 13( 257) + 0 on 39;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/decoder.vhd" "428978063cee61b943addd841b283d6bdf64c306" "20261218161416.778":
+  architecture rtl of sign_zero_ext at 13( 245) + 0 on 39;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/decoder.vhd" "06fa77eb380ccd2aa865fb217a0cafc3ec5faf4e" "20261219031022.383":
   entity decoder at 1( 0) + 0 on 34;
-  architecture rtl of decoder at 25( 745) + 0 on 35;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/if_id_reg.vhd" "700bbfe7b699751592d34e1c9e551fa507531f48" "20261218161416.710":
+  architecture rtl of decoder at 25( 721) + 0 on 35;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/if_id_reg.vhd" "6fb8c00a3bb9e14af73e518767b876fddc8d81b4" "20261219031022.318":
   entity if_id_reg at 1( 0) + 0 on 30;
-  architecture rtl of if_id_reg at 19( 472) + 0 on 31;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/pc_unit.vhd" "ba308853ecd90c36e07dc261206683ddb1892a0c" "20261218161416.662":
+  architecture rtl of if_id_reg at 23( 717) + 0 on 31;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/pc_unit.vhd" "fee9d67baa285f2932e4cbb0b7576a6435919676" "20261219031022.250":
   entity pc_unit at 1( 0) + 0 on 26;
-  architecture rtl of pc_unit at 21( 583) + 0 on 27;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/edge_detect.vhd" "7c6a4d704b45d92544852cc4fa8e0fb2e4958620" "20261218161416.607":
+  architecture rtl of pc_unit at 23( 677) + 0 on 27;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/edge_detect.vhd" "e9787e30bbb8530b872ca1989fa906cb1a57706b" "20261219031022.173":
   entity edge_detect at 1( 0) + 0 on 22;
-  architecture rtl of edge_detect at 14( 244) + 0 on 23;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/adder_n.vhd" "0de7e160b869986cbfe39bd6819fc1046243c075" "20261218161416.562":
+  architecture rtl of edge_detect at 14( 231) + 0 on 23;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/adder_n.vhd" "10b8ffd7d9c4f6cbed3c5887bc228b0a6cf49d3e" "20261219031022.097":
   entity adder_n at 1( 0) + 0 on 18;
-  architecture rtl of adder_n at 19( 399) + 0 on 19;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/mux2.vhd" "cd358d478614c44386a8fe3f8745726e1fba9da2" "20261218161416.521":
+  architecture rtl of adder_n at 19( 381) + 0 on 19;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/mux2.vhd" "5acc44829efddea9b5f0ec0b0685a45d945b5e36" "20261219031022.036":
   entity mux2 at 1( 0) + 0 on 14;
-  architecture rtl of mux2 at 17( 336) + 0 on 15;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/pkg/proc_pkg.vhd" "bee9d0e797efb78908953bdf4ca003ddbe478d15" "20261218161416.477":
+  architecture rtl of mux2 at 17( 320) + 0 on 15;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/pkg/proc_pkg.vhd" "09e649e38f4d4027bffc67db406b948e697535c4" "20261219031021.988":
   package proc_pkg at 1( 0) + 0 on 11;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/reg_en.vhd" "f9d6add5f461463d5942a44aee639ec8c27bffa9" "20261218161416.499":
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/reg_en.vhd" "a47611a71821815ea06723a6938a9c7b6decce88" "20261219031022.010":
   entity reg_en at 1( 0) + 0 on 12;
-  architecture rtl of reg_en at 22( 599) + 0 on 13;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/mux4.vhd" "e33b7550305159f823ccfb513de75dc4665780ef" "20261218161416.540":
+  architecture rtl of reg_en at 22( 578) + 0 on 13;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/mux4.vhd" "dcd0cc03f126bf354688d01437e037a4410974ea" "20261219031022.068":
   entity mux4 at 1( 0) + 0 on 16;
-  architecture rtl of mux4 at 19( 453) + 0 on 17;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/input_sync.vhd" "380462c11b3f6e65aa95f4ce1c3d6f83eed0818a" "20261218161416.585":
+  architecture rtl of mux4 at 19( 435) + 0 on 17;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/common/input_sync.vhd" "88e678dbbc77ce11f77fad0f1100978176197089" "20261219031022.126":
   entity input_sync at 1( 0) + 0 on 20;
-  architecture rtl of input_sync at 16( 304) + 0 on 21;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/unified_ram.vhd" "6c77b174881b9e8cfa1d245034dac093b19a04ab" "20261218161416.633":
+  architecture rtl of input_sync at 16( 289) + 0 on 21;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/unified_ram.vhd" "98295159538a5b7ca35ca78fb6f4d163caeb6068" "20261219031022.213":
   entity unified_ram at 1( 0) + 0 on 24;
-  architecture rtl of unified_ram at 22( 492) + 0 on 25;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/ram_addr_mux.vhd" "3bdc35a4c091f1b01b25e09187f7dceb69ffaccb" "20261218161416.685":
+  architecture rtl of unified_ram at 22( 471) + 0 on 25;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/fetch/ram_addr_mux.vhd" "6a06f72bce60332ae11549d91849aecd54e57313" "20261219031022.285":
   entity ram_addr_mux at 1( 0) + 0 on 28;
-  architecture rtl of ram_addr_mux at 16( 395) + 0 on 29;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/dec_sel.vhd" "e0688d11712c82f683e7b729ae604d616ccf1754" "20261218161416.745":
+  architecture rtl of ram_addr_mux at 16( 380) + 0 on 29;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/dec_sel.vhd" "d61d7640e1404d120afc16b4fda1894eaedcf92b" "20261219031022.351":
   entity dec_sel at 1( 0) + 0 on 32;
-  architecture rtl of dec_sel at 26( 787) + 0 on 33;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/reg_file.vhd" "edcdbbf253cbabb7795fa63e5b7fb32a6ab13e59" "20261218161416.808":
+  architecture rtl of dec_sel at 26( 762) + 0 on 33;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/reg_file.vhd" "60a151cbf92f183a8f0e65a22a2007c7f8835bcd" "20261219031022.403":
   entity reg_file at 1( 0) + 0 on 36;
-  architecture rtl of reg_file at 23( 594) + 0 on 37;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/ctrl_flush.vhd" "3e4da4989996581322bb52510d19925cb67cdc46" "20261218161416.862":
+  architecture rtl of reg_file at 23( 572) + 0 on 37;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/decode/ctrl_flush.vhd" "bf766b09fe304ec42ff0ba04201107dcccfc74ff" "20261219031022.454":
   entity ctrl_flush at 1( 0) + 0 on 40;
-  architecture rtl of ctrl_flush at 25( 806) + 0 on 41;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/hazard_unit.vhd" "3e0a0c0b7fa5c7b09d528016646a5305a0e83f51" "20261218161416.902":
+  architecture rtl of ctrl_flush at 25( 782) + 0 on 41;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/hazard_unit.vhd" "41ad38651722592ce709cc0931cbec7a7ffb4dcf" "20261219031022.506":
   entity hazard_unit at 1( 0) + 0 on 44;
-  architecture rtl of hazard_unit at 46( 1536) + 0 on 45;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/swap_sequencer.vhd" "6332dbcd1f6b47f41071d2fe4624160449c9659e" "20261218161416.952":
+  architecture rtl of hazard_unit at 46( 1491) + 0 on 45;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/swap_sequencer.vhd" "a722b2ca8f37e0316d7105a7be5f37b3ee5db58d" "20261219031022.557":
   entity swap_sequencer at 1( 0) + 0 on 48;
-  architecture rtl of swap_sequencer at 16( 329) + 0 on 49;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/vector_gen.vhd" "6338f9dd78531aef215479cf72a046748d63712a" "20261218161417.001":
+  architecture rtl of swap_sequencer at 16( 314) + 0 on 49;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/vector_gen.vhd" "b035e813d6cf6ab42b60f4ecf574e207d77e92b6" "20261219031022.610":
   entity vector_gen at 1( 0) + 0 on 52;
-  architecture rtl of vector_gen at 13( 262) + 0 on 53;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/alu_ctrl.vhd" "56a9411c03bc1231077c27db3bb0b7cec223ee14" "20261218161417.049":
-  entity alu_ctrl at 1( 0) + 0 on 56;
-  architecture rtl of alu_ctrl at 12( 225) + 0 on 57;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/ex1_ex2_reg.vhd" "c10e68b413e30ef15a9a58d141d22f08548c8ca3" "20261218161417.094":
-  entity ex1_ex2_reg at 1( 0) + 0 on 60;
-  architecture rtl of ex1_ex2_reg at 42( 1543) + 0 on 61;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/branch_unit.vhd" "20bf767fb9caf54f062b97d138ec2e765153e56d" "20261218161417.137":
-  entity branch_unit at 1( 0) + 0 on 64;
-  architecture rtl of branch_unit at 17( 404) + 0 on 65;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/sp_unit.vhd" "0d19e16d64738fbd701a6efdb894a886b26f1f75" "20261218161417.178":
-  entity sp_unit at 1( 0) + 0 on 68;
-  architecture rtl of sp_unit at 17( 375) + 0 on 69;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ex2_mem_reg.vhd" "90057ea35824e91492988d3052e361d23fcc4e2f" "20261218161417.235":
-  entity ex2_mem_reg at 1( 0) + 0 on 72;
-  architecture rtl of ex2_mem_reg at 31( 1049) + 0 on 73;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/memwb/mem_wb_reg.vhd" "15fcecf0d83eb673b8323ac76c988e0c2190d5ad" "20261218161417.295":
-  entity mem_wb_reg at 1( 0) + 0 on 76;
-  architecture rtl of mem_wb_reg at 23( 640) + 0 on 77;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/top/processor.vhd" "b4961454e55202c3e6e82775528be11251b6bea7" "20261218161417.357":
-  entity processor at 1( 0) + 0 on 80;
-  architecture rtl of processor at 24( 637) + 0 on 81;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_mux2.vhd" "a0431b86bbc92ce3b9015245083f808532d0111c" "20261218161417.429":
-  entity tb_mux2 at 1( 0) + 0 on 84;
-  architecture tb of tb_mux2 at 8( 109) + 0 on 85;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_adder_n.vhd" "d347dec2e03c570dceebe669be76176f407c8763" "20261218161417.492":
-  entity tb_adder_n at 1( 0) + 0 on 88;
-  architecture tb of tb_adder_n at 8( 112) + 0 on 89;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_edge_detect.vhd" "fb9c675379a17313e78806ce08ee9a51a479c512" "20261218161417.581":
-  entity tb_edge_detect at 1( 0) + 0 on 92;
-  architecture tb of tb_edge_detect at 8( 116) + 0 on 93;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_pc_unit.vhd" "28b628f1057b9e257798b2c103a1d8942627b282" "20261218161417.649":
-  entity tb_pc_unit at 1( 0) + 0 on 96;
-  architecture tb of tb_pc_unit at 8( 112) + 0 on 97;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_if_id_reg.vhd" "b49234d92e4ef3fd3cf365a5ec4a4fca78ea4f61" "20261218161417.696":
-  entity tb_if_id_reg at 1( 0) + 0 on 100;
-  architecture tb of tb_if_id_reg at 8( 114) + 0 on 101;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_decoder.vhd" "55ea024d4b8b781349a748a9ffa209e583a4fede" "20261218161417.747":
-  entity tb_decoder at 1( 0) + 0 on 104;
-  architecture tb of tb_decoder at 8( 112) + 0 on 105;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_sign_zero_ext.vhd" "094f80d9403cf8e3a17ae156a9dc851ca3dc3a2e" "20261218161417.797":
-  entity tb_sign_zero_ext at 1( 0) + 0 on 108;
-  architecture tb of tb_sign_zero_ext at 8( 118) + 0 on 109;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_id_ex1_reg.vhd" "ac6019c03369f4c3ada98c076e141575976f841e" "20261218161417.859":
-  entity tb_id_ex1_reg at 1( 0) + 0 on 112;
-  architecture tb of tb_id_ex1_reg at 8( 115) + 0 on 113;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_issue_fsm.vhd" "0911c95b773b1ac546494a0adae6e4baca4a7dfe" "20261218161417.923":
-  entity tb_issue_fsm at 1( 0) + 0 on 116;
-  architecture tb of tb_issue_fsm at 8( 114) + 0 on 117;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_int_reset_fsm.vhd" "fce941b59205f8f4f0e35c0000944d6c98f873a3" "20261218161417.982":
-  entity tb_int_reset_fsm at 1( 0) + 0 on 120;
-  architecture tb of tb_int_reset_fsm at 8( 118) + 0 on 121;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_fwd_unit.vhd" "c9c973755ae28745f14e452f46abae9f6067efd0" "20261218161418.030":
-  entity tb_fwd_unit at 1( 0) + 0 on 124;
-  architecture tb of tb_fwd_unit at 8( 113) + 0 on 125;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_alu.vhd" "fe7cd5f1a79f5ff75f10f7e1880462a82b116057" "20261218161418.079":
-  entity tb_alu at 1( 0) + 0 on 128;
-  architecture tb of tb_alu at 8( 108) + 0 on 129;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_ex1_stage.vhd" "e57a1a373211d217e5109b74a73baa6a11d38078" "20261218161418.130":
-  entity tb_ex1_stage at 1( 0) + 0 on 132;
-  architecture tb of tb_ex1_stage at 8( 114) + 0 on 133;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ccr_unit.vhd" "e54188ddcd72d2056bc8ba5e273d321ffe16c885" "20261218161418.180":
-  entity tb_ccr_unit at 1( 0) + 0 on 136;
-  architecture tb of tb_ccr_unit at 8( 113) + 0 on 137;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ea_adder.vhd" "3523aa3e2e0e7cccd71a1af306c20035915a10c3" "20261218161418.224":
-  entity tb_ea_adder at 1( 0) + 0 on 140;
-  architecture tb of tb_ea_adder at 8( 113) + 0 on 141;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ex2_stage.vhd" "6708baeba7e7d54e312c05f50c99d5a284ef9cc4" "20261218161418.284":
-  entity tb_ex2_stage at 1( 0) + 0 on 144;
-  architecture tb of tb_ex2_stage at 8( 114) + 0 on 145;
-file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/memwb/tb_wb_stage.vhd" "cf6ee3d89faed86fbb3b83e6343fb39d81171f13" "20261218161418.330":
-  entity tb_wb_stage at 1( 0) + 0 on 148;
-  architecture tb of tb_wb_stage at 8( 113) + 0 on 149;
+  architecture rtl of vector_gen at 13( 250) + 0 on 53;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/control/branch_predictor.vhd" "87eefb65f206b670acc396551cabddc61c1c207a" "20261219031022.653":
+  entity branch_predictor at 1( 0) + 0 on 56;
+  architecture rtl of branch_predictor at 24( 624) + 0 on 57;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/alu.vhd" "d0f2f7290c6fa382697c97a84d8290bcc35cecdc" "20261219031022.697":
+  entity alu at 1( 0) + 0 on 60;
+  architecture rtl of alu at 20( 554) + 0 on 61;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute1/ex1_stage.vhd" "22de5a71b51bf6029b98f62e7dab89d863b0aa39" "20261219031022.743":
+  entity ex1_stage at 1( 0) + 0 on 64;
+  architecture rtl of ex1_stage at 25( 879) + 0 on 65;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ccr_unit.vhd" "abbeae949091e184c709345c09839e9e6eefa697" "20261219031022.807":
+  entity ccr_unit at 1( 0) + 0 on 68;
+  architecture rtl of ccr_unit at 23( 621) + 0 on 69;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ea_adder.vhd" "bb8b73c4d9e0906bdeb336a4bb7f57735cf360d5" "20261219031022.876":
+  entity ea_adder at 1( 0) + 0 on 72;
+  architecture rtl of ea_adder at 19( 523) + 0 on 73;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/execute2/ex2_stage.vhd" "54bc3d81c352cf51f702ae5f25af0a405b2e6a01" "20261219031022.935":
+  entity ex2_stage at 1( 0) + 0 on 76;
+  architecture rtl of ex2_stage at 32( 1231) + 0 on 77;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "src/memwb/wb_stage.vhd" "3734d7b46f3fc0057aac1bbe59009a0c762e4789" "20261219031023.006":
+  entity wb_stage at 1( 0) + 0 on 80;
+  architecture rtl of wb_stage at 21( 578) + 0 on 81;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_reg_en.vhd" "cc915e7557a57cd4f7f2d05d3d135c065d4cde4e" "20261219031023.073":
+  entity tb_reg_en at 1( 0) + 0 on 84;
+  architecture tb of tb_reg_en at 8( 104) + 0 on 85;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_mux4.vhd" "f11c545eefc85311fd4499285f4e74442b154689" "20261219031023.131":
+  entity tb_mux4 at 1( 0) + 0 on 88;
+  architecture tb of tb_mux4 at 8( 102) + 0 on 89;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/common/tb_input_sync.vhd" "23aa05afd0d651ca393396127c40606e662e3c54" "20261219031023.225":
+  entity tb_input_sync at 1( 0) + 0 on 92;
+  architecture tb of tb_input_sync at 8( 108) + 0 on 93;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_unified_ram.vhd" "038afe41c59d789568e78c23cef81fbaecbfaec1" "20261219031023.285":
+  entity tb_unified_ram at 1( 0) + 0 on 96;
+  architecture tb of tb_unified_ram at 8( 109) + 0 on 97;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/fetch/tb_ram_addr_mux.vhd" "7af66b5741c59da6cf2205edc21c8a50fd5140c1" "20261219031023.348":
+  entity tb_ram_addr_mux at 1( 0) + 0 on 100;
+  architecture tb of tb_ram_addr_mux at 8( 110) + 0 on 101;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_dec_sel.vhd" "623092814706ffaa83becae442645ef2edb424e2" "20261219031023.405":
+  entity tb_dec_sel at 1( 0) + 0 on 104;
+  architecture tb of tb_dec_sel at 8( 105) + 0 on 105;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_reg_file.vhd" "ace4a5597c07dd121afbfdbabef335210104ff70" "20261219031023.459":
+  entity tb_reg_file at 1( 0) + 0 on 108;
+  architecture tb of tb_reg_file at 9( 134) + 0 on 109;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/decode/tb_ctrl_flush.vhd" "a52c281fb631639f9974767185308c3c6779dd58" "20261219031023.515":
+  entity tb_ctrl_flush at 1( 0) + 0 on 112;
+  architecture tb of tb_ctrl_flush at 8( 108) + 0 on 113;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_hazard_unit.vhd" "c245705e08a0bb27d422851a19f3636fe48bb100" "20261219031023.560":
+  entity tb_hazard_unit at 1( 0) + 0 on 116;
+  architecture tb of tb_hazard_unit at 8( 109) + 0 on 117;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_swap_sequencer.vhd" "c1e140552f2e1ae85ac8d0ff23618985dd090aa8" "20261219031023.603":
+  entity tb_swap_sequencer at 1( 0) + 0 on 120;
+  architecture tb of tb_swap_sequencer at 8( 112) + 0 on 121;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_vector_gen.vhd" "557a210c543bf720ae57e0075692fab81a8eb9a0" "20261219031023.646":
+  entity tb_vector_gen at 1( 0) + 0 on 124;
+  architecture tb of tb_vector_gen at 8( 108) + 0 on 125;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/control/tb_branch_predictor.vhd" "82ce9c78abb326f000c6aab54d4e40401c464da7" "20261219031023.695":
+  entity tb_branch_predictor at 1( 0) + 0 on 128;
+  architecture tb of tb_branch_predictor at 8( 114) + 0 on 129;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_alu.vhd" "a415060b21a3e0711a655544ca928a8c6bc842ad" "20261219031023.739":
+  entity tb_alu at 1( 0) + 0 on 132;
+  architecture tb of tb_alu at 8( 101) + 0 on 133;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute1/tb_ex1_stage.vhd" "20040337dbcecd7ad2c361517fe1f70912f31a8f" "20261219031023.785":
+  entity tb_ex1_stage at 1( 0) + 0 on 136;
+  architecture tb of tb_ex1_stage at 8( 107) + 0 on 137;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ccr_unit.vhd" "081adcbb8bdf2dcdac6b438116a296b29d21a344" "20261219031023.828":
+  entity tb_ccr_unit at 1( 0) + 0 on 140;
+  architecture tb of tb_ccr_unit at 8( 106) + 0 on 141;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ea_adder.vhd" "f72c30b8fbd615616e63237068f6e3dec897a2ee" "20261219031023.870":
+  entity tb_ea_adder at 1( 0) + 0 on 144;
+  architecture tb of tb_ea_adder at 8( 106) + 0 on 145;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/execute2/tb_ex2_stage.vhd" "de52c4418e314488b1c8e2699c9a0905cd986c0b" "20261219031023.928":
+  entity tb_ex2_stage at 1( 0) + 0 on 148;
+  architecture tb of tb_ex2_stage at 8( 107) + 0 on 149;
+file "C:\Users\Sigma\OneDrive\Documents\GitHub\6-phase-piplined-processor-\" "tb/memwb/tb_wb_stage.vhd" "409a9fd587fe0c2ceeb0a5d4ee5d852b8ffee1be" "20261219031023.990":
+  entity tb_wb_stage at 1( 0) + 0 on 152;
+  architecture tb of tb_wb_stage at 8( 106) + 0 on 153;

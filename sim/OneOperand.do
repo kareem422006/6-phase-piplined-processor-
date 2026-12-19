@@ -32,14 +32,14 @@ add wave -label SP        -radix hex /processor/dbg_sp
 add wave -label Flags_ZNC -radix bin /processor/dbg_ccr
 
 add wave -divider "Register File (R0-R7)"
-add wave -label R0 -radix hex /processor/u_rf/g_sync/sim_regs(0)
-add wave -label R1 -radix hex /processor/u_rf/g_sync/sim_regs(1)
-add wave -label R2 -radix hex /processor/u_rf/g_sync/sim_regs(2)
-add wave -label R3 -radix hex /processor/u_rf/g_sync/sim_regs(3)
-add wave -label R4 -radix hex /processor/u_rf/g_sync/sim_regs(4)
-add wave -label R5 -radix hex /processor/u_rf/g_sync/sim_regs(5)
-add wave -label R6 -radix hex /processor/u_rf/g_sync/sim_regs(6)
-add wave -label R7 -radix hex /processor/u_rf/g_sync/sim_regs(7)
+add wave -label R0 -radix hex /processor/u_rf/g_sync/regs_a(0)
+add wave -label R1 -radix hex /processor/u_rf/g_sync/regs_a(1)
+add wave -label R2 -radix hex /processor/u_rf/g_sync/regs_a(2)
+add wave -label R3 -radix hex /processor/u_rf/g_sync/regs_a(3)
+add wave -label R4 -radix hex /processor/u_rf/g_sync/regs_a(4)
+add wave -label R5 -radix hex /processor/u_rf/g_sync/regs_a(5)
+add wave -label R6 -radix hex /processor/u_rf/g_sync/regs_a(6)
+add wave -label R7 -radix hex /processor/u_rf/g_sync/regs_a(7)
 
 configure wave -namecolwidth 140
 configure wave -valuecolwidth 90

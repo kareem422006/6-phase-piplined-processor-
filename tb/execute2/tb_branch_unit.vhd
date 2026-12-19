@@ -11,8 +11,8 @@ architecture tb of tb_branch_unit is
   signal br_type     : std_logic_vector(1 downto 0) := "00";
   signal clr_flg     : std_logic                    := '0';
   signal ccr         : std_logic_vector(3 downto 0)  := "0000";
-  signal pred_taken  : std_logic                     := '0';
-  signal pred_target : std_logic_vector(11 downto 0) := (others => '0');
+  signal pred_taken     : std_logic                     := '0';
+  signal pred_tgt_match : std_logic                     := '1';
   signal br_target   : std_logic_vector(11 downto 0) := (others => '0');
   signal pc_fallthru : std_logic_vector(11 downto 0) := (others => '0');
   signal taken       : std_logic;
@@ -27,8 +27,8 @@ begin
       br_type     => br_type,
       clr_flg     => clr_flg,
       ccr         => ccr,
-      pred_taken  => pred_taken,
-      pred_target => pred_target,
+      pred_taken     => pred_taken,
+      pred_tgt_match => pred_tgt_match,
       br_target   => br_target,
       pc_fallthru => pc_fallthru,
       taken       => taken,
@@ -109,27 +109,27 @@ begin
     pc_fallthru <= x"022";
 
     -- NT -> NT (correct)
-    ccr <= "0000"; pred_taken <= '0'; pred_target <= x"200";
+    ccr <= "0000"; pred_taken <= '0'; pred_tgt_match <= '1';
     wait for 1 ns;
     check(taken = '0' and mispredict = '0', "T04 NT->NT failed");
 
     -- NT -> T (mispredict -> br_target)
-    ccr <= "0001"; pred_taken <= '0'; pred_target <= x"200";
+    ccr <= "0001"; pred_taken <= '0'; pred_tgt_match <= '1';
     wait for 1 ns;
     check(taken = '1' and mispredict = '1' and redirect_pc = x"200" and clr_flg_eff = '1', "T04 NT->T failed");
 
     -- T -> T target match (correct, clr_flg_eff MUST still be '1'!)
-    ccr <= "0001"; pred_taken <= '1'; pred_target <= x"200";
+    ccr <= "0001"; pred_taken <= '1'; pred_tgt_match <= '1';
     wait for 1 ns;
     check(taken = '1' and mispredict = '0' and clr_flg_eff = '1', "T04 T->T match failed");
 
     -- T -> T target mismatch (mispredict -> br_target)
-    ccr <= "0001"; pred_taken <= '1'; pred_target <= x"300";
+    ccr <= "0001"; pred_taken <= '1'; pred_tgt_match <= '0';
     wait for 1 ns;
     check(taken = '1' and mispredict = '1' and redirect_pc = x"200", "T04 T->T mismatch failed");
 
     -- T -> NT (mispredict -> pc_fallthru)
-    ccr <= "0000"; pred_taken <= '1'; pred_target <= x"200";
+    ccr <= "0000"; pred_taken <= '1'; pred_tgt_match <= '1';
     wait for 1 ns;
     check(taken = '0' and mispredict = '1' and redirect_pc = x"022" and clr_flg_eff = '0', "T04 T->NT failed");
 

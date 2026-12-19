@@ -6,9 +6,9 @@ entity tb_ea_adder is
 end entity;
 
 architecture tb of tb_ea_adder is
-  signal ex1_res  : std_logic_vector(31 downto 0) := (others => '0');
-  signal b_fwd    : std_logic_vector(31 downto 0) := (others => '0');
-  signal imm32    : std_logic_vector(31 downto 0) := (others => '0');
+  signal ex1_res  : std_logic_vector(11 downto 0) := (others => '0');
+  signal b_fwd    : std_logic_vector(11 downto 0) := (others => '0');
+  signal imm12    : std_logic_vector(11 downto 0) := (others => '0');
   signal sp_old   : std_logic_vector(11 downto 0) := x"FFF";
   signal sp_next  : std_logic_vector(11 downto 0) := x"FFE";
   signal ea_sel   : std_logic                     := '0';
@@ -19,7 +19,7 @@ begin
     port map (
       ex1_res  => ex1_res,
       b_fwd    => b_fwd,
-      imm32    => imm32,
+      imm12    => imm12,
       sp_old   => sp_old,
       sp_next  => sp_next,
       ea_sel   => ea_sel,
@@ -48,27 +48,27 @@ begin
     wait for 1 ns;
     check(mem_addr = x"FFE", "T02 addr_src=10 failed");
 
-    -- T03: addr_src="01", ea_sel='0' (LDD) positive and negative (-4 = 0xFFFFFFFC) offsets
+    -- T03: addr_src="01", ea_sel='0' (LDD) positive and negative (-4 = 0xFFC) offsets
     addr_src <= ADDR_EA;
     ea_sel <= '0';
-    ex1_res <= x"00000100";
-    b_fwd <= x"00000200";
-    imm32 <= x"00000010";
+    ex1_res <= x"100";
+    b_fwd <= x"200";
+    imm12 <= x"010";
     wait for 1 ns;
     check(mem_addr = x"110", "T03 LDD positive offset failed");
 
-    imm32 <= x"FFFFFFFC"; -- -4
+    imm12 <= x"FFC"; -- -4
     wait for 1 ns;
     check(mem_addr = x"0FC", "T03 LDD negative offset failed");
 
     -- T04: addr_src="01", ea_sel='1' (STD) positive and wrap-around 12-bit offsets
     ea_sel <= '1';
-    imm32 <= x"00000020";
+    imm12 <= x"020";
     wait for 1 ns;
     check(mem_addr = x"220", "T04 STD positive offset failed");
 
-    b_fwd <= x"00000FF0";
-    imm32 <= x"00000020";
+    b_fwd <= x"FF0";
+    imm12 <= x"020";
     wait for 1 ns;
     check(mem_addr = x"010", "T04 STD 12-bit wrap-around failed");
 
