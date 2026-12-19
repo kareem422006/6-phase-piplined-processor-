@@ -4,6 +4,8 @@
 
 **Revision note (final completion pass):** the task cards, tracker and delivery protocol were audited against the Phase 1 report (all 43 weights = 100.0 %, pipeline-register widths 173/161/90/41 re-summed from the port tables). Gaps found and closed: **§5.9** toolchain file formats & test-program rules, **§5.10** complete top-level wiring map, new debug pin `dbg_out_en`, and decisions **D-13 … D-15** (§10).
 
+**Revision note (`src/` RTL sync):** synchronized this spec with the implemented VHDL in `src/`: VHDL-1993 compatibility (`--std=93`, explicit sensitivity lists, fixed 32-bit `reg_en.RST_VAL`, `INIT_FILE := "NONE"`, custom `hex_val` RAM init), explicit binary-encoded FSMs (`issue_fsm`, `swap_sequencer`, `int_reset_fsm`), `int_reset_fsm` Mealy `freeze` in `S_RUN` and `intr_pending` priority, `reg_file.SYNC_READ` and pipeline-register `DATAPATH_RESET` generics, leaf-unit area optimizations (`pc_unit`, `sp_unit`, `ccr_unit`, `dec_sel`, `alu`, `hazard_unit`), and top-level `processor.vhd` FF pruning / stage folding — logged as **D-18 … D-23** (§10).
+
 **Sources of truth (strict priority):** 1) this file → 2) `T18_Phase1_Report.docx` → 3) `FinitoDataflow.drawio.xml` / `_Diagram.drawio`. Where the schematic omits implicit signals (pin synchronizers, pipeline `valid` bits, valid-gated write enables) or a draft disagrees, **this file is normative**. Never silently change a file path, entity name, port name, width, direction, generic, encoding or timing contract — log any approved change in §10 first.
 
 **How to read the checkboxes:** `- [ ]` = not done, `- [x]` = done. Change a box with a **single-line edit** only (never rewrite the whole file).
@@ -28,7 +30,7 @@
 
 ## 0. START HERE (read before anything else)
 
-You are one agent in a swarm that builds a **6-stage pipelined Von-Neumann CPU in VHDL-2008**: 34 entities + 1 package + 1 top level (36 VHDL files), 35 self-checking testbenches, a Python assembler and golden ISA simulator, 20 assembly test programs and simulation scripts. **Everything you need is in this file.**
+You are one agent in a swarm that builds a **6-stage pipelined Von-Neumann CPU in VHDL-1993 (compatible with VHDL-2008)**: 34 entities + 1 package + 1 top level (36 VHDL files), 35 self-checking testbenches, a Python assembler and golden ISA simulator, 20 assembly test programs and simulation scripts. **Everything you need is in this file.**
 
 1. **Pick your task.** Use the task the user assigned you. If none: take the first unchecked `[ ]` in §1 whose _previous wave is 100 % checked_ (SW-01..SW-03 are always eligible — D-15).
 2. **Open its card** (link in §1). A card contains: the files you must create, the interface at a glance (inputs → outputs), the exact port table, behaviour/equations, the test list, and a step-by-step checklist.
@@ -61,7 +63,7 @@ Mark `[x]` **ONLY** after all files for that task are **saved on disk, SENT in c
 
 ### Wave 0 — Foundation & Package (4.0 % | Cumulative: 4.0 %)
 
-- [x] **[PKG-01](#PKG-01)** · `proc_pkg` · **4.0 %** · gate: `ghdl -a --std=08` clean, matches §5.7 verbatim
+- [x] **[PKG-01](#PKG-01)** · `proc_pkg` · **4.0 %** · gate: `ghdl -a --std=93` clean, matches §5.7 verbatim
   - files: `src/pkg/proc_pkg.vhd`, `reports/proc_pkg.md`
 
 ### Wave 1 — Common Library (12.0 % | Cumulative: 16.0 %)
@@ -127,11 +129,11 @@ Mark `[x]` **ONLY** after all files for that task are **saved on disk, SENT in c
 
 - [x] **[CTL-01](#CTL-01)** · `hazard_unit` · **2.5 %** · gate: `TB_RESULT hazard_unit PASS` + synth clean
   - files: `src/control/hazard_unit.vhd`, `tb/control/tb_hazard_unit.vhd`, `reports/hazard_unit.md`
-- [x] **[CTL-02](#CTL-02)** · `issue_fsm` · **3.0 %** · gate: `TB_RESULT issue_fsm PASS` (type st + D-10)
+- [x] **[CTL-02](#CTL-02)** · `issue_fsm` · **3.0 %** · gate: `TB_RESULT issue_fsm PASS` (2-bit binary FSM + D-10)
   - files: `src/control/issue_fsm.vhd`, `tb/control/tb_issue_fsm.vhd`, `reports/issue_fsm.md`
-- [x] **[CTL-03](#CTL-03)** · `swap_sequencer` · **2.0 %** · gate: `TB_RESULT swap_sequencer PASS` (type st)
+- [x] **[CTL-03](#CTL-03)** · `swap_sequencer` · **2.0 %** · gate: `TB_RESULT swap_sequencer PASS` (1-bit binary FSM)
   - files: `src/control/swap_sequencer.vhd`, `tb/control/tb_swap_sequencer.vhd`, `reports/swap_sequencer.md`
-- [x] **[CTL-04](#CTL-04)** · `int_reset_fsm` · **3.5 %** · gate: `TB_RESULT int_reset_fsm PASS` (all 12 st states)
+- [x] **[CTL-04](#CTL-04)** · `int_reset_fsm` · **3.5 %** · gate: `TB_RESULT int_reset_fsm PASS` (all 12 binary states + Mealy freeze)
   - files: `src/control/int_reset_fsm.vhd`, `tb/control/tb_int_reset_fsm.vhd`, `reports/int_reset_fsm.md`
 - [x] **[CTL-05](#CTL-05)** · `vector_gen` · **1.5 %** · gate: `TB_RESULT vector_gen PASS` + synth clean
   - files: `src/control/vector_gen.vhd`, `tb/control/tb_vector_gen.vhd`, `reports/vector_gen.md`
@@ -161,7 +163,7 @@ Mark `[x]` **ONLY** after all files for that task are **saved on disk, SENT in c
 
 ### Wave 6 — Top-Level Integration & Simulation Automation (9.0 % | Cumulative: 96.0 %)
 
-- [x] **[TOP-01](#TOP-01)** · `processor` · **4.0 %** · gate: compiles + `ghdl --synth --std=08 processor` clean
+- [x] **[TOP-01](#TOP-01)** · `processor` · **4.0 %** · gate: compiles + `ghdl --synth --std=93 processor` clean
   - files: `src/top/processor.vhd`, `reports/processor.md`
   - needs: all VHDL tasks (PKG-01 … MW-02)
 - [x] **[TOP-02](#TOP-02)** · `tb_processor` · **3.0 %** · gate: `TB_RESULT processor PASS` on ALL 20 programs P01..P20
@@ -323,6 +325,9 @@ Reviewing `T18_Phase1_Report.docx`, `FinitoDataflow.drawio.xml`, `_Diagram.drawi
 - ✔ **Undefined toolchain interface:** the `.exp` format, in_port/intr/rst scenario handling and the HWINT timing problem for golden traces were not specified. Defined in **§5.9** (D-14).
 - ✔ **Unobservable repeated OUTs:** `tb_processor` could not tell two consecutive `OUT` of the same value apart through `out_port` alone. Added `dbg_out_en` (D-13).
 - ✔ **Test-coverage audit vs. contracts (D-16):** `hazard_unit`, `issue_fsm`, `swap_sequencer`, `int_reset_fsm`, `unified_ram`, `ex1_stage`, `ex2_stage` had contract behaviours with no test; tests were added (7 cards, 12 tests), `issue_fsm` now defines `eff_valid`, and P17 also covers mid-INT/RTI. Report/schematic cross-check found no other md inconsistency; schematic gaps are listed in D-16.
+- ✔ **`src/` RTL sync — VHDL-1993 & binary FSMs (D-18, D-19):** all 36 `src/` files target VHDL-1993 (`--std=93`, explicit sensitivity lists, fixed 32-bit `reg_en.RST_VAL`, `INIT_FILE := "NONE"`, custom `hex_val` RAM loader under `-- synthesis translate_off/on`); all three FSMs use explicit binary `std_logic_vector`/`std_logic` state constants with `when others` recovery.
+- ✔ **`src/` RTL sync — `int_reset_fsm` timing (D-20):** `S_RUN` asserts Mealy `freeze='1'` immediately on `S_RUN -> S_DRAIN`, and `intr_pulse='1'` takes priority over acceptance clear for `intr_pending` so back-to-back interrupts are never lost.
+- ✔ **`src/` RTL sync — FPGA synthesis & area optimizations (D-21 … D-23):** added `reg_file.SYNC_READ` (dual-copy synchronous-read RAM in `processor.vhd`) and pipeline-register `DATAPATH_RESET` (`false` in `processor.vhd`); narrowed internal `pc_unit`/`sp_unit` to 12 bits and `ccr_unit` to 3 bits; merged `dec_sel` hold/Word-1 regs to 32 FFs; folded `alu` into a shared 33-bit carry chain and unified 33-bit barrel shifter; simplified `hazard_unit.id_flush`; pruned/folded redundant registers, control bits, and muxes in `processor.vhd`.
 
 ---
 
@@ -330,8 +335,9 @@ Reviewing `T18_Phase1_Report.docx`, `FinitoDataflow.drawio.xml`, `_Diagram.drawi
 
 ### 4.1 Language, libraries & forbidden constructs
 
-- **Standard:** VHDL-2008 (`ghdl --std=08`, ModelSim/Questa, Intel Quartus Prime M10K inference).
-- **Allowed libraries:** `ieee.std_logic_1164`, `ieee.numeric_std`, `work.proc_pkg` (plus `std.textio` and `ieee.std_logic_textio` in `unified_ram.vhd` and `tb_*.vhd` only).
+- **Standard:** VHDL-1993 (`ghdl --std=93`, compatible with VHDL-2008, ModelSim/Questa, Intel Quartus Prime M10K/MLAB inference).
+- **Allowed libraries:** `ieee.std_logic_1164`, `ieee.numeric_std`, `work.proc_pkg` (plus `std.textio` wrapped in `-- synthesis translate_off/on`, without `std_logic_textio`, in `unified_ram.vhd`; `std.textio` and `ieee.std_logic_textio` allowed in `tb_*.vhd`).
+- **VHDL-1993 constraints:** use explicit sensitivity lists on combinational processes (no VHDL-2008 `process (all)`); do not reference an earlier generic of the same `generic (...)` clause (e.g., `reg_en.RST_VAL` is fixed 32-bit, D-18); use `-- synthesis translate_off/on` around simulation-only assertions and RAM file initialization.
 - **Forbidden:** `std_logic_arith`, `std_logic_unsigned`, `conv_integer`, `wait for` in synthesizable RTL, inferred latches, combinational feedback loops, asynchronous resets, unresolved X/U propagation in muxes.
 
 ### 4.2 Naming, types, clock & reset
@@ -344,13 +350,16 @@ Reviewing `T18_Phase1_Report.docx`, `FinitoDataflow.drawio.xml`, `_Diagram.drawi
 
 ### 4.3 Mandatory FSM style (`issue_fsm`, `swap_sequencer`, `int_reset_fsm`)
 
-Two-process style, state type named **`st`**, explicit initial value:
+Two-process style with **explicit binary state constants** (`std_logic_vector` or `std_logic` for 2-state FSMs), explicit initial value, explicit sensitivity list on `p_comb`, and safe `when others` fallback (D-19):
 
 ```vhdl
 architecture rtl of example_fsm is
-  type st is (S_IDLE, S_RUN, S_DONE);
-  signal state      : st := S_IDLE;
-  signal next_state : st := S_IDLE;
+  constant S_IDLE : std_logic_vector(1 downto 0) := "00";
+  constant S_RUN  : std_logic_vector(1 downto 0) := "01";
+  constant S_DONE : std_logic_vector(1 downto 0) := "10";
+
+  signal state      : std_logic_vector(1 downto 0) := S_IDLE;
+  signal next_state : std_logic_vector(1 downto 0) := S_IDLE;
 begin
   p_state : process (clk)
   begin
@@ -363,8 +372,8 @@ begin
     end if;
   end process;
 
-  -- Assign safe defaults to next_state and EVERY output at the top of p_comb!
-  p_comb : process (all)
+  -- Explicit sensitivity list (VHDL-1993) + safe defaults at the top of p_comb!
+  p_comb : process (state, start)
   begin
     next_state <= state;
     out_sig    <= '0';
@@ -379,18 +388,21 @@ begin
         next_state <= S_DONE;
       when S_DONE =>
         next_state <= S_IDLE;
+      when others =>
+        next_state <= S_IDLE;
     end case;
   end process;
 end architecture;
 ```
 
-- List **every** literal of `st` explicitly in `case state is` (no `when others` on `st`).
+- List every state constant explicitly in `case state is` and include `when others => next_state <= <reset_state>;` to recover cleanly from unused encodings.
 - Defaults for `next_state` and all combinational outputs at the top of `p_comb` (zero inferred latches).
 
 ### 4.4 Synthesis hygiene (acceptance baseline for every entity)
 
-- Zero inferred latches (`ghdl --synth --std=08` clean). Zero multi-driver signals. Zero combinational loops.
-- `unified_ram` must infer **single-port synchronous M10K block RAM**: one `rising_edge(clk)` process, synchronous read `q <= ram(addr)`, no async reset on the RAM array.
+- Zero inferred latches (`ghdl --synth --std=93` clean). Zero multi-driver signals. Zero combinational loops.
+- `unified_ram` must infer **single-port synchronous read-before-write M10K block RAM**: one `rising_edge(clk)` process, `if we = '1' then ram(addr) <= wdata; end if; q_reg <= ram(addr);`, no reset on the RAM array, file initialization wrapped in `-- synthesis translate_off/on`.
+- `reg_file` with `SYNC_READ => true` (used in `processor.vhd`) infers **dual-copy synchronous-read MLAB/BRAM** (`regs_a`, `regs_b`) with registered read addresses and a small 8-bit `valid_mask` cleared on `clr` (no reset on the RAM arrays).
 
 ### 4.5 Testbench architecture & timing rules (`tb_<entity>.vhd`)
 
@@ -440,7 +452,7 @@ OVERALL_PCT_AFTER: <YY.Y>%
 FILES_SAVED: src/<stage>/<entity>.vhd, tb/<stage>/tb_<entity>.vhd
 FILES_SENT_IN_CHAT: yes | no
 TESTS: T01 PASS, T02 PASS, ...
-SYNTH: ghdl --synth --std=08 clean (0 latches, 0 warnings)
+SYNTH: ghdl --synth --std=93 clean (0 latches, 0 warnings)
 DEVIATIONS: none | <reference to §10>
 REMAINING_IF_PARTIAL: none | <exact items remaining>
 ```
@@ -481,48 +493,48 @@ Always:
 │   ├── pkg/
 │   │   └── proc_pkg.vhd                # [PKG-01] constants, opcodes, ALU codes, control-bit slices
 │   ├── common/
-│   │   ├── reg_en.vhd                  # [COM-01] generic W-bit enabled register, sync clr
+│   │   ├── reg_en.vhd                  # [COM-01] generic W-bit enabled register, sync clr, fixed 32-bit RST_VAL
 │   │   ├── mux2.vhd                    # [COM-02] generic W-bit 2:1 mux
 │   │   ├── mux4.vhd                    # [COM-03] generic W-bit 4:1 mux
 │   │   ├── adder_n.vhd                 # [COM-04] generic W-bit adder with cin/cout
 │   │   ├── input_sync.vhd              # [COM-05] generic W-bit 2-FF synchronizer (no reset)
 │   │   └── edge_detect.vhd             # [COM-06] 1-bit synchronous rising-edge pulse detector
 │   ├── fetch/
-│   │   ├── unified_ram.vhd             # [IF-01]  4096x32 single-port sync M10K RAM + file init
-│   │   ├── pc_unit.vhd                 # [IF-02]  32-bit PC, +1 adder, Br/RetInt/PC_Sv muxes
+│   │   ├── unified_ram.vhd             # [IF-01]  4096x32 single-port sync read-before-write M10K RAM + file init (INIT_FILE="NONE")
+│   │   ├── pc_unit.vhd                 # [IF-02]  internal 12-bit PC (zext to 32-bit), +1 adder, Br/RetInt/PC_Sv muxes
 │   │   ├── ram_addr_mux.vhd            # [IF-03]  12-bit RAM address arbiter (MemOp > VecSel > PC)
 │   │   └── if_id_reg.vhd               # [IF-04]  IF/ID register (ifid_pc_ret[31:0], ifid_valid)
 │   ├── decode/
-│   │   ├── dec_sel.vhd                 # [ID-01]  Inst Hold, Hold mux, Word-1 reg, DEC SEL, RD SEL
+│   │   ├── dec_sel.vhd                 # [ID-01]  merged 16-bit hi_reg + 16-bit lo_reg, DEC SEL, RD SEL
 │   │   ├── decoder.vhd                 # [ID-02]  combinational 29-op + HWINT + SWAP decoder
-│   │   ├── reg_file.vhd                # [ID-03]  8x32 register file (R0..R7 writable) + WB bypass
+│   │   ├── reg_file.vhd                # [ID-03]  8x32 register file (SYNC_READ generic: comb+bypass or dual-copy sync RAM)
 │   │   ├── sign_zero_ext.vhd           # [ID-04]  16->32 bit sign/zero extender
 │   │   ├── ctrl_flush.vhd              # [ID-05]  combinational ID/EX1 bubble-zeroing mux
-│   │   └── id_ex1_reg.vhd              # [ID-06]  ID/EX1 173-bit pipeline register
+│   │   └── id_ex1_reg.vhd              # [ID-06]  ID/EX1 173-bit pipeline register (DATAPATH_RESET generic)
 │   ├── control/
 │   │   ├── hazard_unit.vhd             # [CTL-01] load-use detector + stall/flush/enable logic
-│   │   ├── issue_fsm.vhd               # [CTL-02] issue FSM (S_NORMAL..S_HALT) + use_hold skid flag
-│   │   ├── swap_sequencer.vhd          # [CTL-03] 2-state SWAP micro-op FSM (S_UOP0, S_UOP1)
-│   │   ├── int_reset_fsm.vhd           # [CTL-04] reset, soft INT & safe-drain HWINT FSM (12 states)
+│   │   ├── issue_fsm.vhd               # [CTL-02] 2-bit binary issue FSM (S_NORMAL..S_HALT) + use_hold skid flag
+│   │   ├── swap_sequencer.vhd          # [CTL-03] 1-bit binary SWAP micro-op FSM (S_UOP0, S_UOP1)
+│   │   ├── int_reset_fsm.vhd           # [CTL-04] 4-bit binary reset, soft INT & safe-drain HWINT FSM (12 states, Mealy freeze)
 │   │   ├── vector_gen.vhd              # [CTL-05] interrupt/reset vector address generator
 │   │   └── fwd_unit.vhd                # [CTL-06] EX1 forwarding unit
 │   ├── execute1/
 │   │   ├── alu_ctrl.vhd                # [EX1-01] 4-bit ALU function decoder
-│   │   ├── alu.vhd                     # [EX1-02] 32-bit ALU + Z,N,C
-│   │   ├── ex1_ex2_reg.vhd             # [EX1-03] EX1/EX2 161-bit pipeline register
+│   │   ├── alu.vhd                     # [EX1-02] 32-bit ALU (shared 33-bit carry chain + unified 33-bit barrel shifter) + Z,N,C
+│   │   ├── ex1_ex2_reg.vhd             # [EX1-03] EX1/EX2 161-bit pipeline register (DATAPATH_RESET generic)
 │   │   └── ex1_stage.vhd               # [EX1-04] structural EX1 stage
 │   ├── execute2/
 │   │   ├── branch_unit.vhd             # [EX2-01] branch resolver + flag clear
-│   │   ├── ccr_unit.vhd                # [EX2-02] 4-bit CCR + 4-bit Saved_CCR
-│   │   ├── sp_unit.vhd                 # [EX2-03] 32-bit SP (reset 0x00000FFF) + SP±1
+│   │   ├── ccr_unit.vhd                # [EX2-02] internal 3-bit CCR + 3-bit Saved_CCR (zext to 4-bit)
+│   │   ├── sp_unit.vhd                 # [EX2-03] internal 12-bit SP (reset 0xFFF, zext to 32-bit) + SP±1
 │   │   ├── ea_adder.vhd                # [EX2-04] EA base mux, 12-bit EA adder, MemAddr 4:1 mux
-│   │   ├── ex2_mem_reg.vhd             # [EX2-05] EX2/MEM 90-bit pipeline register
+│   │   ├── ex2_mem_reg.vhd             # [EX2-05] EX2/MEM 90-bit pipeline register (DATAPATH_RESET generic)
 │   │   └── ex2_stage.vhd               # [EX2-06] structural EX2 stage + WData mux + valid gating
 │   ├── memwb/
-│   │   ├── mem_wb_reg.vhd              # [MW-01]  MEM/WB 41-bit pipeline register
+│   │   ├── mem_wb_reg.vhd              # [MW-01]  MEM/WB 41-bit pipeline register (DATAPATH_RESET generic)
 │   │   └── wb_stage.vhd                # [MW-02]  WB mux, 32-bit OUT.PORT reg, valid-gated WB enables
 │   └── top/
-│       └── processor.vhd               # [TOP-01] top-level netlist and glue logic
+│       └── processor.vhd               # [TOP-01] top-level netlist with FPGA area/FF pruning & stage folding
 ├── tb/
 │   ├── common/    tb_reg_en, tb_mux2, tb_mux4, tb_adder_n, tb_input_sync, tb_edge_detect
 │   ├── fetch/     tb_unified_ram, tb_pc_unit, tb_ram_addr_mux, tb_if_id_reg
@@ -556,31 +568,31 @@ Always:
 | PC[31:0], +1, Br mux, Ret/Int mux, PC Sv mux                   | `pc_unit`                                                        | fetch     |
 | V mux + M mux (RAM address arbitration)                        | `ram_addr_mux`                                                   | fetch     |
 | IF/ID (PC_ret + Valid)                                         | `if_id_reg`                                                      | fetch     |
-| Inst Hold, Hold mux, Word-1 Reg, DEC SEL, RD SEL               | `dec_sel`                                                        | decode    |
+| Inst Hold, Hold mux, Word-1 Reg, DEC SEL, RD SEL (merged 32 b) | `dec_sel`                                                        | decode    |
 | Control Unit (29-op + SWAP + HWINT decoder)                    | `decoder`                                                        | decode    |
-| Register File (8×32 + WB bypass)                               | `reg_file`                                                       | decode    |
+| Register File (8×32; comb+bypass or dual-copy sync RAM)        | `reg_file`                                                       | decode    |
 | Sign / Zero Ext                                                | `sign_zero_ext`                                                  | decode    |
 | Ctrl Flush mux                                                 | `ctrl_flush`                                                     | decode    |
-| ID/EX1 (173 b)                                                 | `id_ex1_reg`                                                     | decode    |
+| ID/EX1 (173 b nominal; pruned in `processor`)                  | `id_ex1_reg`                                                     | decode    |
 | Hazard Unit (load-use + stall/flush/enable)                    | `hazard_unit`                                                    | control   |
 | Hazard Unit internal state (Wait_Imm, Ret_Hold, HLT, Use_Hold) | `issue_fsm`                                                      | control   |
 | SWAP Sequencer                                                 | `swap_sequencer`                                                 | control   |
-| Int / Reset FSM                                                | `int_reset_fsm`                                                  | control   |
+| Int / Reset FSM (12 binary states + Mealy freeze)              | `int_reset_fsm`                                                  | control   |
 | Vector Gen                                                     | `vector_gen`                                                     | control   |
 | Forwarding Unit                                                | `fwd_unit`                                                       | control   |
 | ALU Ctrl                                                       | `alu_ctrl`                                                       | execute1  |
-| ALU                                                            | `alu`                                                            | execute1  |
-| EX1/EX2 (161 b)                                                | `ex1_ex2_reg`                                                    | execute1  |
+| ALU (shared 33-bit carry chain + unified barrel shifter)       | `alu`                                                            | execute1  |
+| EX1/EX2 (161 b nominal; pruned in `processor`)                 | `ex1_ex2_reg`                                                    | execute1  |
 | FWD A/B, ALU SrcB, EX1 Res muxes + ALU/Ctrl                    | `ex1_stage`                                                      | execute1  |
 | Branch Unit                                                    | `branch_unit`                                                    | execute2  |
-| CCR[3:0] + Saved CCR[3:0]                                      | `ccr_unit`                                                       | execute2  |
-| SP[31:0] + SP±1                                                | `sp_unit`                                                        | execute2  |
+| CCR[2:0] + Saved CCR[2:0] (zext to 4 b)                        | `ccr_unit`                                                       | execute2  |
+| SP[11:0] + SP±1 (zext to 32 b)                                 | `sp_unit`                                                        | execute2  |
 | EA Base mux + EA Adder + Mem Addr mux                          | `ea_adder`                                                       | execute2  |
-| EX2/MEM (90 b)                                                 | `ex2_mem_reg`                                                    | execute2  |
+| EX2/MEM (90 b nominal; pruned in `processor`)                  | `ex2_mem_reg`                                                    | execute2  |
 | EX2 sub-blocks + WData MUX + valid gating                      | `ex2_stage`                                                      | execute2  |
-| MEM/WB (41 b)                                                  | `mem_wb_reg`                                                     | memwb     |
+| MEM/WB (41 b nominal; pruned in `processor`)                   | `mem_wb_reg`                                                     | memwb     |
 | WB MUX + OUT.PORT[31:0] + valid gating                         | `wb_stage`                                                       | memwb     |
-| Full processor netlist                                         | `processor`                                                      | top       |
+| Full processor netlist (area-pruned, stage-folded)             | `processor`                                                      | top       |
 
 ### 5.2 Instruction set architecture (Report §1 — normative support)
 
@@ -666,12 +678,13 @@ Two-word: IADD, SHL, SHR, LDM, LDD, STD, JZ, JN, JC, JMP, CALL; all others one w
 - `vec_type[1:0]`: `00` Reset (`0x000`) · `01` HWINT (`0x001`) · `10` Soft INT (`0x002 + saved_idx`) · `11` reserved (`0x000`).
 - `ext_op`: `'0'` sign-extend (IADD, LDD, STD) · `'1'` zero-extend (LDM, SHL, SHR, JZ, JN, JC, JMP, CALL).
 
-**Pipeline register widths:** IF/ID 65 (+ side regs) · ID/EX1 **173** · EX1/EX2 **161** · EX2/MEM **90** · MEM/WB **41**. Back-end stages (EX1, EX2, MEM, WB) never stall; hazards stall only IF and ID.
+**Pipeline register widths (nominal entity ports):** IF/ID 65 (+ side regs) · ID/EX1 **173** · EX1/EX2 **161** · EX2/MEM **90** · MEM/WB **41**. In `src/top/processor.vhd` (D-23), redundant/reconstructible fields are tied constant so synthesis prunes them (`idex_a`/`idex_b` replaced by `reg_file` `SYNC_READ => true`, `idex_imm32` stored as 17 bits, `e1e2_b_fwd`/`e1e2_pc_ret`/`e2m_wdata` tied to 0, `pc_ret` pruned to 12 bits, `e1e2_imm32` pruned to 12 bits, `M_HINT` & `W_M2R` & 8 EX2 control bits pruned and reconstructed). Back-end stages (EX1, EX2, MEM, WB) never stall; hazards stall only IF and ID.
 
 ### 5.5 Clock, timing & priority contract
 
 - Single rising-edge `clk` (10 ns simulation period; 20 ns / 50 MHz FPGA target).
-- `unified_ram` is single-port synchronous read: `q` updates on rising `clk` with `M[addr]` (or the written data on a write — RAM read data is never consumed on a write cycle). `q` feeds ID (instruction half of IF/ID) and WB (load data when `Mem2Reg='1'`).
+- `unified_ram` is single-port synchronous **read-before-write** RAM: on rising `clk`, if `we = '1'` it writes `M[addr] <= wdata`, and always latches `q <= M[addr]` (the old word — RAM read data is never consumed on a write cycle because `MemOp` squashes IF). `q` feeds ID (instruction half of IF/ID) and WB (load data when `Mem2Reg='1'`).
+- In `processor.vhd`, `reg_file` is instantiated with `SYNC_READ => true` (D-21): read addresses `dec_rsrc1`/`dec_rsrc2` register on the ID→EX1 clock edge inside `regs_a`/`regs_b`, feeding EX1 directly with no ID/EX1 `A`/`B` flip-flops.
 - Back-end stages never stall; hazards stall only IF and ID.
 
 **Global priority rules (highest → lowest)**
@@ -726,7 +739,7 @@ Two-word: IADD, SHL, SHR, LDM, LDD, STD, JZ, JN, JC, JMP, CALL; all others one w
   - Handler fetched at t+6, enters ID at t+7.
 - 9. Hardware Interrupt (intr pin, Safe Drain):
   - Synchronized (input_sync) + rising-edge pulsed (edge_detect -> intr_pulse), latched in sticky intr_pending inside int_reset_fsm.
-  - Accepted in S_RUN only when intr_pending = '1' and safe_for_hwint = '1' and soft_int_en = '0'.
+  - Accepted in S_RUN only when intr_pending = '1' and safe_for_hwint = '1' and soft_int_en = '0'. On that acceptance cycle, `int_reset_fsm` immediately asserts **Mealy `freeze = '1'`** (D-20) to halt fetch and flush IF/ID while the safe ID instruction still issues and PC remains at the exact resume address. (`intr_pulse = '1'` takes priority over the acceptance clear of `intr_pending`.)
   - S_DRAIN: drain = '1', freeze = '1'; waits until pipe_empty = '1'.
   - S_T0: hwint_pcsave = '1', freeze = '1' -> ifid_pc_ret <= PC (ifid_valid <= '0').
   - S_T1: hwint_inject = '1', freeze = '1' -> decoder injects HWINT into ID/EX1 (idex_valid <= '1', idex_pc_ret <= PC).
@@ -737,11 +750,11 @@ Two-word: IADD, SHL, SHR, LDM, LDD, STD, JZ, JN, JC, JMP, CALL; all others one w
   - S_VEC_LOAD: vec_pc_load = '1', freeze = '1' -> PC <= q[11:0] = M[1], transitions to S_RUN.
   - ISR fetched on first S_RUN cycle, enters ID on second S_RUN cycle.
 
-### 5.7 Package file `src/pkg/proc_pkg.vhd` (PKG-01) — write exactly this
+### 5.7 Package file `src/pkg/proc_pkg.vhd` (PKG-01) — exact `src/` contents
 
 ```vhdl
 library ieee;
-use ieee.std_logic_1164.all;
+  use ieee.std_logic_1164.all;
 
 package proc_pkg is
   constant DATA_W : natural := 32;
@@ -751,66 +764,98 @@ package proc_pkg is
   constant SP_INIT_VAL : std_logic_vector(31 downto 0) := x"00000FFF";
 
   subtype op_t is std_logic_vector(4 downto 0);
-  constant OP_NOP : op_t := "00000"; constant OP_HLT : op_t := "00001";
-  constant OP_SETC : op_t := "00010"; constant OP_NOT : op_t := "00011";
-  constant OP_INC : op_t := "00100"; constant OP_OUT : op_t := "00101";
-  constant OP_IN   : op_t := "00110"; constant OP_ADD : op_t := "01000";
-  constant OP_SUB : op_t := "01001"; constant OP_AND : op_t := "01010";
-  constant OP_IADD : op_t := "01011"; constant OP_CMP : op_t := "01100";
-  constant OP_SHR : op_t := "01101"; constant OP_SHL : op_t := "01110";
-  constant OP_MOV : op_t := "10000"; constant OP_SWAP : op_t := "10001";
-  constant OP_LDM : op_t := "10010"; constant OP_LDD : op_t := "10011";
-  constant OP_STD : op_t := "10100"; constant OP_PUSH : op_t := "10101";
-  constant OP_POP : op_t := "10110"; constant OP_JZ   : op_t := "11000";
-  constant OP_JN   : op_t := "11001"; constant OP_JC  : op_t := "11010";
-  constant OP_JMP : op_t := "11011"; constant OP_CALL : op_t := "11100";
-  constant OP_RET : op_t := "11101"; constant OP_INT : op_t := "11110";
-  constant OP_RTI : op_t := "11111";
+  constant OP_NOP  : op_t := "00000";
+  constant OP_HLT  : op_t := "00001";
+  constant OP_SETC : op_t := "00010";
+  constant OP_NOT  : op_t := "00011";
+  constant OP_INC  : op_t := "00100";
+  constant OP_OUT  : op_t := "00101";
+  constant OP_IN   : op_t := "00110";
+  constant OP_ADD  : op_t := "01000";
+  constant OP_SUB  : op_t := "01001";
+  constant OP_AND  : op_t := "01010";
+  constant OP_IADD : op_t := "01011";
+  constant OP_CMP  : op_t := "01100";
+  constant OP_SHR  : op_t := "01101";
+  constant OP_SHL  : op_t := "01110";
+  constant OP_MOV  : op_t := "10000";
+  constant OP_SWAP : op_t := "10001";
+  constant OP_LDM  : op_t := "10010";
+  constant OP_LDD  : op_t := "10011";
+  constant OP_STD  : op_t := "10100";
+  constant OP_PUSH : op_t := "10101";
+  constant OP_POP  : op_t := "10110";
+  constant OP_JZ   : op_t := "11000";
+  constant OP_JN   : op_t := "11001";
+  constant OP_JC   : op_t := "11010";
+  constant OP_JMP  : op_t := "11011";
+  constant OP_CALL : op_t := "11100";
+  constant OP_RET  : op_t := "11101";
+  constant OP_INT  : op_t := "11110";
+  constant OP_RTI  : op_t := "11111";
 
   subtype aluop_t is std_logic_vector(3 downto 0);
-  constant ALU_ADD : aluop_t := "0000"; constant ALU_SUB : aluop_t := "0001";
-  constant ALU_AND : aluop_t := "0010"; constant ALU_NOT : aluop_t := "0011";
-  constant ALU_SHL : aluop_t := "0100"; constant ALU_SHR : aluop_t := "0101";
-  constant ALU_PSA : aluop_t := "0110"; constant ALU_PSB : aluop_t := "0111";
+  constant ALU_ADD : aluop_t := "0000";
+  constant ALU_SUB : aluop_t := "0001";
+  constant ALU_AND : aluop_t := "0010";
+  constant ALU_NOT : aluop_t := "0011";
+  constant ALU_SHL : aluop_t := "0100";
+  constant ALU_SHR : aluop_t := "0101";
+  constant ALU_PSA : aluop_t := "0110";
+  constant ALU_PSB : aluop_t := "0111";
   constant ALU_INC : aluop_t := "1000";
 
   -- ex1_ctrl(6:0)
-  constant X1_ALUOP_H : natural := 6;      constant X1_ALUOP_L : natural := 3;
-  constant X1_SRCB    : natural := 2;      constant X1_INSEL   : natural := 1;
+  constant X1_ALUOP_H : natural := 6;
+  constant X1_ALUOP_L : natural := 3;
+  constant X1_SRCB    : natural := 2;
+  constant X1_INSEL   : natural := 1;
   constant X1_NOFWD   : natural := 0;
   -- ex2_ctrl(15:0)
-  constant X2_BREN   : natural := 15;       constant X2_BRT_H : natural := 14;
-  constant X2_BRT_L : natural := 13;        constant X2_FWE_C : natural := 12;
-  constant X2_FWE_ZN : natural := 11;       constant X2_SETC   : natural := 10;
-  constant X2_CLRF   : natural := 9;        constant X2_FSEL_H : natural := 8;
-  constant X2_FSEL_L : natural := 7;        constant X2_EASEL : natural := 6;
-  constant X2_ASRC_H : natural := 5;        constant X2_ASRC_L : natural := 4;
-  constant X2_SPWE   : natural := 3;        constant X2_SPINC : natural := 2;
-  constant X2_WDSEL : natural := 1;         constant X2_SAVE   : natural := 0;
+  constant X2_BREN   : natural := 15;
+  constant X2_BRT_H  : natural := 14;
+  constant X2_BRT_L  : natural := 13;
+  constant X2_FWE_C  : natural := 12;
+  constant X2_FWE_ZN : natural := 11;
+  constant X2_SETC   : natural := 10;
+  constant X2_CLRF   : natural := 9;
+  constant X2_FSEL_H : natural := 8;
+  constant X2_FSEL_L : natural := 7;
+  constant X2_EASEL  : natural := 6;
+  constant X2_ASRC_H : natural := 5;
+  constant X2_ASRC_L : natural := 4;
+  constant X2_SPWE   : natural := 3;
+  constant X2_SPINC  : natural := 2;
+  constant X2_WDSEL  : natural := 1;
+  constant X2_SAVE   : natural := 0;
 
   -- m_ctrl(3:0)
-  constant M_RD   : natural := 3;      constant M_WR   : natural := 2;
-  constant M_SINT : natural := 1;      constant M_HINT : natural := 0;
+  constant M_RD   : natural := 3;
+  constant M_WR   : natural := 2;
+  constant M_SINT : natural := 1;
+  constant M_HINT : natural := 0;
 
   -- wb_ctrl(4:0)
-  constant W_REGW : natural := 4;      constant W_M2R : natural := 3;
-  constant W_OUT : natural := 2;       constant W_RET : natural := 1;
-  constant W_RTI : natural := 0;
+  constant W_REGW : natural := 4;
+  constant W_M2R  : natural := 3;
+  constant W_OUT  : natural := 2;
+  constant W_RET  : natural := 1;
+  constant W_RTI  : natural := 0;
 
   -- Forwarding encodings
   constant FWD_IDEX : std_logic_vector(1 downto 0) := "00";
   constant FWD_E1E2 : std_logic_vector(1 downto 0) := "01";
-  constant FWD_E2M : std_logic_vector(1 downto 0) := "10";
+  constant FWD_E2M  : std_logic_vector(1 downto 0) := "10";
   constant FWD_WB   : std_logic_vector(1 downto 0) := "11";
 
   -- AddrSrc encodings (Report §5.1 normative)
-  constant ADDR_SP_OLD : std_logic_vector(1 downto 0) := "00";
+  constant ADDR_SP_OLD  : std_logic_vector(1 downto 0) := "00";
   constant ADDR_EA      : std_logic_vector(1 downto 0) := "01";
   constant ADDR_SP_NEXT : std_logic_vector(1 downto 0) := "10";
   constant ADDR_ZERO    : std_logic_vector(1 downto 0) := "11";
 
   -- Vector type encodings
-  constant VEC_RST : std_logic_vector(1 downto 0) := "00";
+  constant VEC_RST  : std_logic_vector(1 downto 0) := "00";
   constant VEC_INTR : std_logic_vector(1 downto 0) := "01";
   constant VEC_SOFT : std_logic_vector(1 downto 0) := "10";
 
@@ -1073,26 +1118,26 @@ END
 - **S-5 Timing-insensitive interrupts (P16, P17, P18, P20):** the ISS cannot know the exact pipeline cycle at which the RTL accepts `intr`, so the result must not depend on it. The ISR touches only the mailbox word `M[0x0F0]` (increment), saves/restores every register it uses with `PUSH`/`POP`, performs no `OUT`, and ends with `RTI`. Main code reads the mailbox and `OUT`s it only **after** a delay loop that is ≥ 50 cycles longer than the worst-case acceptance latency.
 - **S-6 Directive consistency:** `#@INTR <cycle> <retired_n>` is chosen so that `<cycle>` falls inside the code region the test targets (mid-2W, mid-SWAP, mid-CALL/RET, mid-INT/RTI for P17); the ISS result must be identical for any `retired_n` inside the safe window.
 
-### 5.10 Top-level wiring map — `processor.vhd` (normative — TOP-01)
+### 5.10 Top-level wiring map — `processor.vhd` (normative — TOP-01, updated per D-21/D-23)
 
-Every instance below is **one** instantiation in `src/top/processor.vhd`; the label is mandatory. Signal names equal the port names of the producing entity (§6 cards). `→ x` = left unconnected (`open`). Bit selects use the package constants of §5.7 (e.g. `idex_wb_ctrl(W_M2R)`). Signals that are not listed as a port of the top level are internal.
+Every instance below is **one** instantiation in `src/top/processor.vhd`; the label is mandatory. `open` = unconnected output. Bit selects use the package constants of §5.7. Area/FF-pruning glue (`ZERO32`, `SYNC_READ => true`, `DATAPATH_RESET => false`, EA/WData folding, and control-bit reconstruction) matches `src/top/processor.vhd` verbatim.
 
 **Group A — pins, reset, interrupts**
 
 ```text
-u_rst_sync : input_sync  generic W=>1  | clk=>clk, d_async(0)=>rst,  q_sync(0)=>rst_sync
-u_intr_sync: input_sync  generic W=>1  | clk=>clk, d_async(0)=>intr, q_sync(0)=>intr_sync
-u_intr_edge: edge_detect               | clk=>clk, clr=>reset_clr, sig_in=>intr_sync, pulse=>intr_pulse
-u_irfsm    : int_reset_fsm             | clk=>clk, rst_sync, intr_pulse, soft_int_en=>soft_int_eff, hw_int_en=>hw_int_eff,
-                                         int_idx=>e2m_int_idx, safe_for_hwint, pipe_empty
-                                         -> reset_clr, drain, freeze, vec_sel, vec_type, saved_idx, vec_pc_load, hwint_pcsave, hwint_inject
-u_vec      : vector_gen                | vec_type, saved_idx -> vec_addr
+u_rst_sync : input_sync    generic W=>1  | clk=>clk, d_async(0)=>rst,  q_sync(0)=>rst_sync
+u_intr_sync: input_sync    generic W=>1  | clk=>clk, d_async(0)=>intr, q_sync(0)=>intr_sync
+u_intr_edge: edge_detect                 | clk=>clk, clr=>reset_clr, sig_in=>intr_sync, pulse=>intr_pulse
+u_irfsm    : int_reset_fsm               | clk=>clk, rst_sync, intr_pulse, soft_int_en=>soft_int_eff, hw_int_en=>'0',
+                                           int_idx=>e2m_int_idx, safe_for_hwint, pipe_empty
+                                           -> reset_clr, drain, freeze, vec_sel, vec_type, saved_idx, vec_pc_load, hwint_pcsave, hwint_inject
+u_vec      : vector_gen                  | vec_type, saved_idx -> vec_addr
 ```
 
 **Group B — fetch**
 
 ```text
-u_ram  : unified_ram generic INIT_FILE=>INIT_FILE | clk, addr=>ram_addr, wdata=>e2m_wdata, we=>mem_wr_eff -> q=>ram_q
+u_ram  : unified_ram   generic INIT_FILE=>INIT_FILE | clk, addr=>ram_addr, wdata=>e2m_res, we=>mem_wr_eff -> q=>ram_q
 u_amux : ram_addr_mux  | pc_addr=>pc(11 downto 0), vec_addr, mem_addr=>e2m_mem_addr, vec_sel, mem_op -> ram_addr
 u_pc   : pc_unit       | clk, clr=>reset_clr, pc_en, taken, br_target, load_q, q_addr=>ram_q(11 downto 0), hwint_pcsave -> pc, pc_ret
 u_ifid : if_id_reg     | clk, clr=>reset_clr, flush=>if_id_flush, en=>if_id_en, pc_save_en=>hwint_pcsave, pc_ret_in=>pc_ret, valid_in=>'1'
@@ -1102,25 +1147,40 @@ u_ifid : if_id_reg     | clk, clr=>reset_clr, flush=>if_id_flush, en=>if_id_en, 
 **Group C — decode**
 
 ```text
+id_valid_post    <= id_valid_eff and (not id_flush);
+is_ldd_id        <= cf_m_ctrl(M_RD) and (not cf_ex2_ctrl(X2_SPWE));
+idex_imm32_in    <= x"000" & "000" & id_imm32(16) & id_imm32(15 downto 0);
+idex_ex1_ctrl_in <= (ALU_ADD & "100") when is_ldd_id = '1' else cf_ex1_ctrl;
+idex_ex2_ctrl_in <= cf_ex2_ctrl(15 downto 10) & "000000" & cf_ex2_ctrl(X2_SPWE) & "00" & cf_ex2_ctrl(X2_SAVE);
+idex_m_ctrl_in   <= cf_m_ctrl(3 downto 1) & '0';
+idex_wb_ctrl_in  <= cf_wb_ctrl(W_REGW) & '0' & cf_wb_ctrl(W_OUT downto W_RTI);
+
 u_decsel: dec_sel      | clk, clr=>reset_clr, ram_q, hold_latch, use_hold, w1_en, wait_imm, swap_state
-                         -> opcode=>dec_opcode, rdst=>dec_rdst, rsrc1=>dec_rsrc1, rsrc2=>dec_rsrc2, two_word=>x,
+                         -> opcode=>dec_opcode, rdst=>open, rsrc1=>dec_rsrc1, rsrc2=>dec_rsrc2, two_word=>open,
                             int_idx=>dec_int_idx, imm16=>dec_imm16, rd_out=>dec_rd
 u_dec   : decoder      | opcode=>dec_opcode, swap_state, hwint_inject
                          -> ex1_ctrl=>d_ex1_ctrl, ex2_ctrl=>d_ex2_ctrl, m_ctrl=>d_m_ctrl, wb_ctrl=>d_wb_ctrl, ext_op=>d_ext_op,
                             uses_rs1=>d_uses_rs1, uses_rs2=>d_uses_rs2, is_2w, is_swap, is_ret, is_int, is_hlt
-u_rf    : reg_file     | clk, clr=>reset_clr, rsrc1=>dec_rsrc1, rsrc2=>dec_rsrc2, we=>rf_we, wr_addr=>mwb_rd, wr_data=>wb_data
+u_rf    : reg_file     generic SYNC_READ=>true
+                       | clk, clr=>reset_clr, rsrc1=>dec_rsrc1, rsrc2=>dec_rsrc2, we=>rf_we, wr_addr=>mwb_rd, wr_data=>wb_data
                          -> rd1=>rf_rd1, rd2=>rf_rd2
 u_ext   : sign_zero_ext| imm16=>dec_imm16, ext_op=>d_ext_op -> imm32=>id_imm32
-u_cflush: ctrl_flush   | flush=>id_flush, ex1_ctrl_in=>d_ex1_ctrl, ex2_ctrl_in=>d_ex2_ctrl, m_ctrl_in=>d_m_ctrl, wb_ctrl_in=>d_wb_ctrl,
-                         uses_rs1_in=>d_uses_rs1, uses_rs2_in=>d_uses_rs2, valid_in=>id_valid_eff
+u_cflush: ctrl_flush   | flush=>'0', ex1_ctrl_in=>d_ex1_ctrl, ex2_ctrl_in=>d_ex2_ctrl, m_ctrl_in=>d_m_ctrl, wb_ctrl_in=>d_wb_ctrl,
+                         uses_rs1_in=>d_uses_rs1, uses_rs2_in=>d_uses_rs2, valid_in=>id_valid_post
                          -> ex1_ctrl_out=>cf_ex1_ctrl, ex2_ctrl_out=>cf_ex2_ctrl, m_ctrl_out=>cf_m_ctrl, wb_ctrl_out=>cf_wb_ctrl,
                             uses_rs1_out=>cf_uses_rs1, uses_rs2_out=>cf_uses_rs2, valid_out=>cf_valid
-u_idex  : id_ex1_reg   | clk, clr=>reset_clr, flush=>taken, a_in=>rf_rd1, b_in=>rf_rd2, imm32_in=>id_imm32, pc_ret_in=>ifid_pc_ret,
+u_idex  : id_ex1_reg   generic DATAPATH_RESET=>false
+                       | clk, clr=>reset_clr, flush=>taken, a_in=>ZERO32, b_in=>ZERO32, imm32_in=>idex_imm32_in, pc_ret_in=>ifid_pc_ret,
                          rsrc1_in=>dec_rsrc1, rsrc2_in=>dec_rsrc2, rd_in=>dec_rd, uses_rs1_in=>cf_uses_rs1, uses_rs2_in=>cf_uses_rs2,
-                         int_idx_in=>dec_int_idx, valid_in=>cf_valid, ex1_ctrl_in=>cf_ex1_ctrl, ex2_ctrl_in=>cf_ex2_ctrl,
-                         m_ctrl_in=>cf_m_ctrl, wb_ctrl_in=>cf_wb_ctrl
-                         -> idex_a, idex_b, idex_imm32, idex_pc_ret, idex_rsrc1, idex_rsrc2, idex_rd, idex_uses_rs1, idex_uses_rs2,
-                            idex_int_idx, idex_valid, idex_ex1_ctrl, idex_ex2_ctrl, idex_m_ctrl, idex_wb_ctrl
+                         int_idx_in=>dec_int_idx, valid_in=>cf_valid, ex1_ctrl_in=>idex_ex1_ctrl_in, ex2_ctrl_in=>idex_ex2_ctrl_in,
+                         m_ctrl_in=>idex_m_ctrl_in, wb_ctrl_in=>idex_wb_ctrl_in
+                         -> idex_a=>open, idex_b=>open, idex_imm32, idex_pc_ret, idex_rsrc1, idex_rsrc2, idex_rd, idex_uses_rs1,
+                            idex_uses_rs2, idex_int_idx, idex_valid, idex_ex1_ctrl, idex_ex2_ctrl, idex_m_ctrl, idex_wb_ctrl
+
+idex_imm32_eff <= (15 downto 0 => idex_imm32(16)) & idex_imm32(15 downto 0);
+idex_m2r_eff   <= idex_m_ctrl(M_RD) and idex_wb_ctrl(W_REGW);
+e1e2_m2r_eff   <= e1e2_m_ctrl(M_RD) and e1e2_wb_ctrl(W_REGW);
+e2m_m2r_eff    <= e2m_m_ctrl(M_RD) and e2m_wb_ctrl(W_REGW);
 ```
 
 **Group D — hazard / issue / swap / forwarding**
@@ -1128,25 +1188,42 @@ u_idex  : id_ex1_reg   | clk, clr=>reset_clr, flush=>taken, a_in=>rf_rd1, b_in=>
 ```text
 u_haz  : hazard_unit   | ifid_valid, use_hold, wait_imm, ret_hold, hlt_active, swap_state, uses_rs1=>d_uses_rs1, uses_rs2=>d_uses_rs2,
                          is_2w, is_swap, is_ret, is_int, is_hlt, id_rsrc1=>dec_rsrc1, id_rsrc2=>dec_rsrc2,
-                         idex_valid, idex_m2r=>idex_wb_ctrl(W_M2R), idex_rd,
-                         e1e2_valid, e1e2_m2r=>e1e2_wb_ctrl(W_M2R), e1e2_rd, mem_op, taken, drain, vec_sel, freeze, hwint_inject
+                         idex_valid, idex_m2r=>idex_m2r_eff, idex_rd,
+                         e1e2_valid, e1e2_m2r=>e1e2_m2r_eff, e1e2_rd, mem_op, taken, drain, vec_sel, freeze, hwint_inject
                          -> id_stall, pc_en, if_id_en, if_id_flush, id_flush, hold_latch, w1_en, swap_adv, safe_for_hwint
 u_issue: issue_fsm     | clk, clr=>reset_clr, taken, ifid_valid, id_stall, hold_latch, swap_adv, swap_state, is_2w, is_ret, is_int, is_hlt,
                          freeze, ret_wb_load, vec_pc_load -> wait_imm, ret_hold, hlt_active, use_hold
 u_swap : swap_sequencer| clk, clr=>reset_clr, taken, swap_in=>is_swap, swap_adv -> swap_state
 u_fwd  : fwd_unit      | idex_rsrc1, idex_rsrc2, idex_uses_rs1, idex_uses_rs2, idex_no_fwd_ex1=>idex_ex1_ctrl(X1_NOFWD),
-                         e1e2_valid, e1e2_reg_w=>e1e2_wb_ctrl(W_REGW), e1e2_m2r=>e1e2_wb_ctrl(W_M2R), e1e2_rd,
-                         e2m_valid, e2m_reg_w=>e2m_wb_ctrl(W_REGW), e2m_m2r=>e2m_wb_ctrl(W_M2R), e2m_rd,
+                         e1e2_valid, e1e2_reg_w=>e1e2_wb_ctrl(W_REGW), e1e2_m2r=>e1e2_m2r_eff, e1e2_rd,
+                         e2m_valid, e2m_reg_w=>e2m_wb_ctrl(W_REGW), e2m_m2r=>e2m_m2r_eff, e2m_rd,
                          mwb_valid, mwb_reg_w=>mwb_wb_ctrl(W_REGW), mwb_rd -> fwd_a, fwd_b
 ```
 
 **Group E — EX1**
 
 ```text
-u_ex1  : ex1_stage     | idex_a, idex_b, idex_imm32, idex_ex1_ctrl, e1e2_res, e2m_res, wb_data, fwd_a, fwd_b, in_port
-                         -> ex1_res, b_fwd, z, n, c
-u_e1e2 : ex1_ex2_reg   | clk, clr=>reset_clr, flush=>taken, ex1_res_in=>ex1_res, b_fwd_in=>b_fwd, imm32_in=>idex_imm32,
-                         pc_ret_in=>idex_pc_ret, z_in=>z, n_in=>n, c_in=>c, rd_in=>idex_rd, int_idx_in=>idex_int_idx,
+idex_b_or_imm   <= idex_imm32_eff when idex_ex1_ctrl(X1_SRCB) = '1' else rf_rd2;
+idex_wdsel      <= (idex_ex2_ctrl(X2_BREN) and idex_m_ctrl(M_WR)) or idex_ex2_ctrl(X2_SAVE);
+ex1_alt_in      <= (x"00000" & idex_pc_ret(11 downto 0)) when idex_wdsel = '1' else in_port;
+ex1_insel_eff   <= idex_ex1_ctrl(X1_INSEL) or idex_wdsel;
+ex1_ctrl_to_ex1 <= idex_ex1_ctrl(X1_ALUOP_H downto X1_ALUOP_L) & '0' & ex1_insel_eff & idex_ex1_ctrl(X1_NOFWD);
+
+u_ex1  : ex1_stage     | idex_a=>rf_rd1, idex_b=>idex_b_or_imm, idex_imm32=>ZERO32, idex_ex1_ctrl=>ex1_ctrl_to_ex1,
+                         e1e2_res, e2m_res, wb_data, fwd_a, fwd_b, in_port=>ex1_alt_in
+                         -> ex1_res, b_fwd, z=>alu_z, n=>alu_n, c=>alu_c
+
+is_ldd_ex1      <= idex_m_ctrl(M_RD) and (not idex_ex2_ctrl(X2_SPWE));
+is_std_ex1      <= idex_m_ctrl(M_WR) and (not idex_ex2_ctrl(X2_SPWE));
+std_ea          <= std_logic_vector(unsigned(b_fwd(11 downto 0)) + unsigned(idex_imm32(11 downto 0)));
+ex1_addr_or_imm <= ex1_res(11 downto 0) when is_ldd_ex1 = '1' else
+                   std_ea               when is_std_ex1 = '1' else
+                   idex_imm32(11 downto 0);
+e1e2_imm32_in   <= x"00000" & ex1_addr_or_imm;
+
+u_e1e2 : ex1_ex2_reg   generic DATAPATH_RESET=>false
+                       | clk, clr=>reset_clr, flush=>taken, ex1_res_in=>ex1_res, b_fwd_in=>ZERO32, imm32_in=>e1e2_imm32_in,
+                         pc_ret_in=>ZERO32, z_in=>alu_z, n_in=>alu_n, c_in=>alu_c, rd_in=>idex_rd, int_idx_in=>idex_int_idx,
                          valid_in=>idex_valid, ex2_ctrl_in=>idex_ex2_ctrl, m_ctrl_in=>idex_m_ctrl, wb_ctrl_in=>idex_wb_ctrl
                          -> e1e2_res, e1e2_b_fwd, e1e2_imm32, e1e2_pc_ret, e1e2_z, e1e2_n, e1e2_c, e1e2_rd, e1e2_int_idx,
                             e1e2_valid, e1e2_ex2_ctrl, e1e2_m_ctrl, e1e2_wb_ctrl
@@ -1155,25 +1232,46 @@ u_e1e2 : ex1_ex2_reg   | clk, clr=>reset_clr, flush=>taken, ex1_res_in=>ex1_res,
 **Group F — EX2**
 
 ```text
+e1e2_clrf_eff   <= e1e2_ex2_ctrl(X2_BREN) and (not (e1e2_ex2_ctrl(X2_BRT_H) and e1e2_ex2_ctrl(X2_BRT_L)));
+e1e2_asrc_eff   <= (e1e2_ex2_ctrl(X2_SPWE) and e1e2_m_ctrl(M_RD)) & (not e1e2_ex2_ctrl(X2_SPWE));
+ex2_ctrl_to_ex2 <= e1e2_ex2_ctrl(X2_BREN) &
+                   e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) &
+                   e1e2_ex2_ctrl(X2_FWE_C) &
+                   e1e2_ex2_ctrl(X2_FWE_ZN) &
+                   e1e2_ex2_ctrl(X2_SETC) &
+                   e1e2_clrf_eff &
+                   e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) &
+                   '1' &
+                   e1e2_asrc_eff &
+                   e1e2_ex2_ctrl(X2_SPWE) &
+                   e1e2_m_ctrl(M_RD) &
+                   '0' &
+                   e1e2_ex2_ctrl(X2_SAVE);
+
 u_ex2  : ex2_stage     | clk, clr=>reset_clr, e1e2_res, e1e2_b_fwd, e1e2_imm32, e1e2_pc_ret, e1e2_z, e1e2_n, e1e2_c,
-                         e1e2_valid, e1e2_ex2_ctrl, rti_en=>rti_en_eff -> taken, br_target, mem_addr, wdata, ccr, sp
-u_e2m  : ex2_mem_reg   | clk, clr=>reset_clr, ex2_res_in=>e1e2_res, mem_addr_in=>mem_addr, wdata_in=>wdata, rd_in=>e1e2_rd,
+                         e1e2_valid, e1e2_ex2_ctrl=>ex2_ctrl_to_ex2, rti_en=>rti_en_eff
+                         -> taken, br_target, mem_addr, wdata, ccr, sp
+u_e2m  : ex2_mem_reg   generic DATAPATH_RESET=>false
+                       | clk, clr=>reset_clr, ex2_res_in=>wdata, mem_addr_in=>mem_addr, wdata_in=>ZERO32, rd_in=>e1e2_rd,
                          int_idx_in=>e1e2_int_idx, valid_in=>e1e2_valid, m_ctrl_in=>e1e2_m_ctrl, wb_ctrl_in=>e1e2_wb_ctrl
-                         -> e2m_res, e2m_mem_addr, e2m_wdata, e2m_rd, e2m_int_idx, e2m_valid, e2m_m_ctrl, e2m_wb_ctrl
+                         -> e2m_res, e2m_mem_addr, e2m_wdata=>open, e2m_rd, e2m_int_idx, e2m_valid, e2m_m_ctrl, e2m_wb_ctrl
 ```
 
 **Group G — MEM/WB**
 
 ```text
-u_mwb  : mem_wb_reg    | clk, clr=>reset_clr, ex2_res_in=>e2m_res, rd_in=>e2m_rd, valid_in=>e2m_valid, wb_ctrl_in=>e2m_wb_ctrl
+mwb_wb_ctrl_in <= e2m_wb_ctrl(W_REGW) & e2m_m2r_eff & e2m_wb_ctrl(W_OUT downto W_RTI);
+
+u_mwb  : mem_wb_reg    generic DATAPATH_RESET=>false
+                       | clk, clr=>reset_clr, ex2_res_in=>e2m_res, rd_in=>e2m_rd, valid_in=>e2m_valid, wb_ctrl_in=>mwb_wb_ctrl_in
                          -> mwb_res, mwb_rd, mwb_valid, mwb_wb_ctrl
 u_wb   : wb_stage      | clk, clr=>reset_clr, mwb_res, ram_q, mwb_valid, mwb_wb_ctrl
                          -> wb_data, rf_we, ret_wb_load, rti_en_eff, out_port=>out_port
 ```
 
-**Group H — glue & debug outputs** (concurrent assignments; full list also in the TOP-01 card): `mem_rd_eff`, `mem_wr_eff`, `mem_op`, `soft_int_eff`, `hw_int_eff`, `load_q`, `id_valid_eff`, `pipe_empty`, `dbg_pc <= pc`, `dbg_sp <= sp`, `dbg_ccr <= ccr`, `dbg_halted <= hlt_active`, `dbg_out_en <= mwb_valid and mwb_wb_ctrl(W_OUT)` (D-13).
+**Group H — glue & debug outputs** (concurrent assignments; full list also in the TOP-01 card): `mem_rd_eff`, `mem_wr_eff`, `mem_op`, `soft_int_eff`, `load_q`, `id_valid_eff`, `pipe_empty`, `dbg_pc <= pc`, `dbg_sp <= sp`, `dbg_ccr <= ccr`, `dbg_halted <= hlt_active`, `dbg_out_en <= mwb_valid and mwb_wb_ctrl(W_OUT)` (D-13). (`hw_int_eff` is removed; `u_irfsm.hw_int_en` is tied to `'0'` — D-23.)
 
-**Single-driver rule:** every internal signal has exactly one driver (an instance output or a Group H assignment). `ghdl --synth --std=08 processor` must report no undriven/multi-driven net.
+**Single-driver rule:** every internal signal has exactly one driver (an instance output or a Group H / stage glue assignment). `ghdl --synth --std=93 processor` must report no undriven/multi-driven net.
 
 ---
 
@@ -1191,7 +1289,7 @@ Each card = **files · interface (in/out) · port table · behaviour · tests ·
 | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | **Source file**           | `src/pkg/proc_pkg.vhd`                                                                                 |
 | **Report**                | `reports/proc_pkg.md`                                                                                  |
-| **Gate**                  | `ghdl -a --std=08` clean, matches §5.7 verbatim                                                        |
+| **Gate**                  | `ghdl -a --std=93` clean, matches §5.7 verbatim                                                        |
 | **Needs**                 | nothing — **compiled first**                                                                           |
 | **Interface at a glance** | package only: constants, subtypes, opcodes, ALU codes, control-bit slice indices, encodings (no ports) |
 
@@ -1199,7 +1297,7 @@ Each card = **files · interface (in/out) · port table · behaviour · tests ·
 
 - [ ] Write **exactly** the package in §5.7 to `src/pkg/proc_pkg.vhd` (every constant, name, width and value verbatim; include the CCR/vec/addr/fwd encodings)
 - [ ] Cross-check every value against §5.4 (buses & encodings) and the ISA table in §5.2 — opcodes, ALU codes, bit indices
-- [ ] Compile `ghdl -a --std=08 src/pkg/proc_pkg.vhd` → 0 errors
+- [ ] Compile `ghdl -a --std=93 src/pkg/proc_pkg.vhd` → 0 errors
 - [ ] SAVE `src/pkg/proc_pkg.vhd` and `reports/proc_pkg.md` (`STATUS: DONE`)
 - [ ] SEND both files, complete, in the chat (Delivery Block §2.2)
 - [ ] TICK `PKG-01` in §1
@@ -1207,7 +1305,7 @@ Each card = **files · interface (in/out) · port table · behaviour · tests ·
 
 ```vhdl
 library ieee;
-use ieee.std_logic_1164.all;
+  use ieee.std_logic_1164.all;
 
 package proc_pkg is
   constant DATA_W : natural := 32;
@@ -1217,66 +1315,98 @@ package proc_pkg is
   constant SP_INIT_VAL : std_logic_vector(31 downto 0) := x"00000FFF";
 
   subtype op_t is std_logic_vector(4 downto 0);
-  constant OP_NOP : op_t := "00000"; constant OP_HLT : op_t := "00001";
-  constant OP_SETC : op_t := "00010"; constant OP_NOT : op_t := "00011";
-  constant OP_INC : op_t := "00100"; constant OP_OUT : op_t := "00101";
-  constant OP_IN   : op_t := "00110"; constant OP_ADD : op_t := "01000";
-  constant OP_SUB : op_t := "01001"; constant OP_AND : op_t := "01010";
-  constant OP_IADD : op_t := "01011"; constant OP_CMP : op_t := "01100";
-  constant OP_SHR : op_t := "01101"; constant OP_SHL : op_t := "01110";
-  constant OP_MOV : op_t := "10000"; constant OP_SWAP : op_t := "10001";
-  constant OP_LDM : op_t := "10010"; constant OP_LDD : op_t := "10011";
-  constant OP_STD : op_t := "10100"; constant OP_PUSH : op_t := "10101";
-  constant OP_POP : op_t := "10110"; constant OP_JZ   : op_t := "11000";
-  constant OP_JN   : op_t := "11001"; constant OP_JC  : op_t := "11010";
-  constant OP_JMP : op_t := "11011"; constant OP_CALL : op_t := "11100";
-  constant OP_RET : op_t := "11101"; constant OP_INT : op_t := "11110";
-  constant OP_RTI : op_t := "11111";
+  constant OP_NOP  : op_t := "00000";
+  constant OP_HLT  : op_t := "00001";
+  constant OP_SETC : op_t := "00010";
+  constant OP_NOT  : op_t := "00011";
+  constant OP_INC  : op_t := "00100";
+  constant OP_OUT  : op_t := "00101";
+  constant OP_IN   : op_t := "00110";
+  constant OP_ADD  : op_t := "01000";
+  constant OP_SUB  : op_t := "01001";
+  constant OP_AND  : op_t := "01010";
+  constant OP_IADD : op_t := "01011";
+  constant OP_CMP  : op_t := "01100";
+  constant OP_SHR  : op_t := "01101";
+  constant OP_SHL  : op_t := "01110";
+  constant OP_MOV  : op_t := "10000";
+  constant OP_SWAP : op_t := "10001";
+  constant OP_LDM  : op_t := "10010";
+  constant OP_LDD  : op_t := "10011";
+  constant OP_STD  : op_t := "10100";
+  constant OP_PUSH : op_t := "10101";
+  constant OP_POP  : op_t := "10110";
+  constant OP_JZ   : op_t := "11000";
+  constant OP_JN   : op_t := "11001";
+  constant OP_JC   : op_t := "11010";
+  constant OP_JMP  : op_t := "11011";
+  constant OP_CALL : op_t := "11100";
+  constant OP_RET  : op_t := "11101";
+  constant OP_INT  : op_t := "11110";
+  constant OP_RTI  : op_t := "11111";
 
   subtype aluop_t is std_logic_vector(3 downto 0);
-  constant ALU_ADD : aluop_t := "0000"; constant ALU_SUB : aluop_t := "0001";
-  constant ALU_AND : aluop_t := "0010"; constant ALU_NOT : aluop_t := "0011";
-  constant ALU_SHL : aluop_t := "0100"; constant ALU_SHR : aluop_t := "0101";
-  constant ALU_PSA : aluop_t := "0110"; constant ALU_PSB : aluop_t := "0111";
+  constant ALU_ADD : aluop_t := "0000";
+  constant ALU_SUB : aluop_t := "0001";
+  constant ALU_AND : aluop_t := "0010";
+  constant ALU_NOT : aluop_t := "0011";
+  constant ALU_SHL : aluop_t := "0100";
+  constant ALU_SHR : aluop_t := "0101";
+  constant ALU_PSA : aluop_t := "0110";
+  constant ALU_PSB : aluop_t := "0111";
   constant ALU_INC : aluop_t := "1000";
 
   -- ex1_ctrl(6:0)
-  constant X1_ALUOP_H : natural := 6;      constant X1_ALUOP_L : natural := 3;
-  constant X1_SRCB    : natural := 2;      constant X1_INSEL   : natural := 1;
+  constant X1_ALUOP_H : natural := 6;
+  constant X1_ALUOP_L : natural := 3;
+  constant X1_SRCB    : natural := 2;
+  constant X1_INSEL   : natural := 1;
   constant X1_NOFWD   : natural := 0;
   -- ex2_ctrl(15:0)
-  constant X2_BREN   : natural := 15;       constant X2_BRT_H : natural := 14;
-  constant X2_BRT_L : natural := 13;        constant X2_FWE_C : natural := 12;
-  constant X2_FWE_ZN : natural := 11;       constant X2_SETC   : natural := 10;
-  constant X2_CLRF   : natural := 9;        constant X2_FSEL_H : natural := 8;
-  constant X2_FSEL_L : natural := 7;        constant X2_EASEL : natural := 6;
-  constant X2_ASRC_H : natural := 5;        constant X2_ASRC_L : natural := 4;
-  constant X2_SPWE   : natural := 3;        constant X2_SPINC : natural := 2;
-  constant X2_WDSEL : natural := 1;         constant X2_SAVE   : natural := 0;
+  constant X2_BREN   : natural := 15;
+  constant X2_BRT_H  : natural := 14;
+  constant X2_BRT_L  : natural := 13;
+  constant X2_FWE_C  : natural := 12;
+  constant X2_FWE_ZN : natural := 11;
+  constant X2_SETC   : natural := 10;
+  constant X2_CLRF   : natural := 9;
+  constant X2_FSEL_H : natural := 8;
+  constant X2_FSEL_L : natural := 7;
+  constant X2_EASEL  : natural := 6;
+  constant X2_ASRC_H : natural := 5;
+  constant X2_ASRC_L : natural := 4;
+  constant X2_SPWE   : natural := 3;
+  constant X2_SPINC  : natural := 2;
+  constant X2_WDSEL  : natural := 1;
+  constant X2_SAVE   : natural := 0;
 
   -- m_ctrl(3:0)
-  constant M_RD   : natural := 3;      constant M_WR   : natural := 2;
-  constant M_SINT : natural := 1;      constant M_HINT : natural := 0;
+  constant M_RD   : natural := 3;
+  constant M_WR   : natural := 2;
+  constant M_SINT : natural := 1;
+  constant M_HINT : natural := 0;
 
   -- wb_ctrl(4:0)
-  constant W_REGW : natural := 4;      constant W_M2R : natural := 3;
-  constant W_OUT : natural := 2;       constant W_RET : natural := 1;
-  constant W_RTI : natural := 0;
+  constant W_REGW : natural := 4;
+  constant W_M2R  : natural := 3;
+  constant W_OUT  : natural := 2;
+  constant W_RET  : natural := 1;
+  constant W_RTI  : natural := 0;
 
   -- Forwarding encodings
   constant FWD_IDEX : std_logic_vector(1 downto 0) := "00";
   constant FWD_E1E2 : std_logic_vector(1 downto 0) := "01";
-  constant FWD_E2M : std_logic_vector(1 downto 0) := "10";
+  constant FWD_E2M  : std_logic_vector(1 downto 0) := "10";
   constant FWD_WB   : std_logic_vector(1 downto 0) := "11";
 
   -- AddrSrc encodings (Report §5.1 normative)
-  constant ADDR_SP_OLD : std_logic_vector(1 downto 0) := "00";
+  constant ADDR_SP_OLD  : std_logic_vector(1 downto 0) := "00";
   constant ADDR_EA      : std_logic_vector(1 downto 0) := "01";
   constant ADDR_SP_NEXT : std_logic_vector(1 downto 0) := "10";
   constant ADDR_ZERO    : std_logic_vector(1 downto 0) := "11";
 
   -- Vector type encodings
-  constant VEC_RST : std_logic_vector(1 downto 0) := "00";
+  constant VEC_RST  : std_logic_vector(1 downto 0) := "00";
   constant VEC_INTR : std_logic_vector(1 downto 0) := "01";
   constant VEC_SOFT : std_logic_vector(1 downto 0) := "10";
 
@@ -1310,9 +1440,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/reg_en.vhd` — only `entity reg_en` + `architecture rtl of reg_en`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_reg_en.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT reg_en PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT reg_en PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 reg_en` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 reg_en` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/reg_en.vhd`, `tb/common/tb_reg_en.vhd`, `reports/reg_en.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-01` in the §1 master checklist
@@ -1320,17 +1450,17 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Generic W-bit synchronous register with active-high synchronous clear (clr) and load enable (en). Priority: clr > en > hold. Reset value configurable via RST_VAL.
-- **Generics:** W : natural := 32; RST_VAL : std_logic_vector(W-1 downto 0) := (others => '0').
+- **Brief:** Generic W-bit synchronous register with active-high synchronous clear (clr) and load enable (en). Priority: clr > en > hold. Reset value configurable via `RST_VAL(W - 1 downto 0)`. Includes a simulation-only `assert (W >= 1) and (W <= 32)` under `-- synthesis translate_off/on`.
+- **Generics:** `W : natural := 32; RST_VAL : std_logic_vector(31 downto 0) := (others => '0')` (fixed 32-bit for VHDL-1993 compatibility; only `RST_VAL(W - 1 downto 0)` is used, D-18).
 - **Ports:**
 
-| Port  | Dir | Type     | Signal brief                                    |
-| ----- | --- | -------- | ----------------------------------------------- |
-| `clk` | in  | `sl`     | System clock (rising edge)                      |
-| `clr` | in  | `sl`     | Synchronous active-high clear -> loads RST_VAL  |
-| `en`  | in  | `sl`     | Load enable ('1' loads d, '0' holds q)          |
-| `d`   | in  | `slv(W)` | Data input                                      |
-| `q`   | out | `slv(W)` | Registered data output (initialized to RST_VAL) |
+| Port  | Dir | Type     | Signal brief                                                 |
+| ----- | --- | -------- | ------------------------------------------------------------ |
+| `clk` | in  | `sl`     | System clock (rising edge)                                   |
+| `clr` | in  | `sl`     | Synchronous active-high clear -> loads `RST_VAL(W-1 downto 0)` |
+| `en`  | in  | `sl`     | Load enable ('1' loads d, '0' holds q)                       |
+| `d`   | in  | `slv(W)` | Data input                                                   |
+| `q`   | out | `slv(W)` | Registered data output (initialized to `RST_VAL(W-1 downto 0)`) |
 
 - **Tests (`tb_reg_en.vhd`)** — every test below must be implemented and print PASS:
   - **T01** Reset/clr loads RST_VAL (test non-zero RST_VAL = x"00000FFF").
@@ -1360,9 +1490,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/mux2.vhd` — only `entity mux2` + `architecture rtl of mux2`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_mux2.vhd` — self-checking, implements **every** test T01..T04, prints exactly one `TB_RESULT mux2 PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT mux2 PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 mux2` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 mux2` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/mux2.vhd`, `tb/common/tb_mux2.vhd`, `reports/mux2.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-02` in the §1 master checklist
@@ -1408,9 +1538,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/mux4.vhd` — only `entity mux4` + `architecture rtl of mux4`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_mux4.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT mux4 PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT mux4 PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 mux4` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 mux4` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/mux4.vhd`, `tb/common/tb_mux4.vhd`, `reports/mux4.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-03` in the §1 master checklist
@@ -1456,9 +1586,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/adder_n.vhd` — only `entity adder_n` + `architecture rtl of adder_n`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_adder_n.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT adder_n PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT adder_n PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 adder_n` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 adder_n` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/adder_n.vhd`, `tb/common/tb_adder_n.vhd`, `reports/adder_n.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-04` in the §1 master checklist
@@ -1506,9 +1636,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/input_sync.vhd` — only `entity input_sync` + `architecture rtl of input_sync`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_input_sync.vhd` — self-checking, implements **every** test T01..T04, prints exactly one `TB_RESULT input_sync PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT input_sync PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 input_sync` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 input_sync` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/input_sync.vhd`, `tb/common/tb_input_sync.vhd`, `reports/input_sync.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-05` in the §1 master checklist
@@ -1553,9 +1683,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/common/edge_detect.vhd` — only `entity edge_detect` + `architecture rtl of edge_detect`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/common/tb_edge_detect.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT edge_detect PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT edge_detect PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 edge_detect` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 edge_detect` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/common/edge_detect.vhd`, `tb/common/tb_edge_detect.vhd`, `reports/edge_detect.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `COM-06` in the §1 master checklist
@@ -1603,9 +1733,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/fetch/unified_ram.vhd` — only `entity unified_ram` + `architecture rtl of unified_ram`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/fetch/tb_unified_ram.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT unified_ram PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT unified_ram PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 unified_ram` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 unified_ram` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/fetch/unified_ram.vhd`, `tb/fetch/tb_unified_ram.vhd`, `reports/unified_ram.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `IF-01` in the §1 master checklist
@@ -1613,8 +1743,8 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 4096 × 32-bit single-port synchronous-read unified RAM (M10K compatible). Initializes from INIT_FILE (4096 lines of 8-hex-digit 32-bit words; if INIT_FILE = "", initializes to all zeros). On rising clk: if we = '1', writes ram(to_integer(unsigned(addr))) <= wdata; always reads q <= ram(to_integer(unsigned(addr))) (read-before-write or write-first; RAM q is never consumed on a write cycle because MemOp squashes IF).
-- **Generics:** INIT_FILE : string := "".
+- **Brief:** 4096 × 32-bit single-port synchronous **read-before-write** unified RAM (M10K compatible). Under `-- synthesis translate_off/on`, initializes from `INIT_FILE` using `std.textio` + a VHDL-1993 `hex_val`/`init_ram` helper (no `std_logic_textio`, D-18); if `INIT_FILE = "NONE"` or `""` (or file cannot open), initializes to all zeros. On rising `clk`: if `we = '1'`, writes `ram(to_integer(unsigned(addr))) <= wdata`; always latches `q_reg <= ram(to_integer(unsigned(addr)))` (read-before-write; RAM `q` is never consumed on a write cycle because `MemOp` squashes IF).
+- **Generics:** `INIT_FILE : string := "NONE"`.
 - **Ports:**
 
 | Port    | Dir | Type    | Signal brief                                    |
@@ -1631,7 +1761,7 @@ end package;
   - **T03** Write at 0x123, read back next cycle returns written word.
   - **T04** we='0' never modifies memory.
   - **T05** Boundary addresses 0x000 and 0xFFF do not alias.
-  - **T06** `INIT_FILE = ""` instance initialises every word to `x"00000000"` (check 0x000, 0x001, 0x123, 0xFFF).
+  - **T06** `INIT_FILE = "NONE"` (or `""`) instance initialises every word to `x"00000000"` (check 0x000, 0x001, 0x123, 0xFFF).
 
 ---
 
@@ -1654,9 +1784,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/fetch/pc_unit.vhd` — only `entity pc_unit` + `architecture rtl of pc_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/fetch/tb_pc_unit.vhd` — self-checking, implements **every** test T01..T07, prints exactly one `TB_RESULT pc_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT pc_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 pc_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 pc_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/fetch/pc_unit.vhd`, `tb/fetch/tb_pc_unit.vhd`, `reports/pc_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `IF-02` in the §1 master checklist
@@ -1664,16 +1794,18 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Contains 32-bit PC register, combinational +1 incrementer (pc_plus_1), Br mux (taken), Ret/Int mux (load_q), and PC Sv mux (hwint_pcsave).
+- **Brief:** Contains internal **12-bit** `pc_reg(11 downto 0)` register (zero-extended to 32-bit outputs `pc` and `pc_ret`, modulo-4096 wrap — D-22), combinational +1 incrementer (`pc_plus_1(11 downto 0)`), Br mux (`taken`), Ret/Int mux (`load_q`), and PC Sv mux (`hwint_pcsave`).
 - **Internal Logic:**
-  - pc_plus_1 = std_logic_vector(unsigned(pc_reg) + 1)
-  - pc_ret = pc_reg when hwint_pcsave = '1' else pc_plus_1
-  - Next PC on rising clk (priority clr > load_q > taken > pc_en > hold):
-    - clr = '1' -> x"00000000"
-    - elsif load_q = '1' -> x"00000" & q_addr
-    - elsif taken = '1' -> x"00000" & br_target
-    - elsif pc_en = '1' -> pc_plus_1
-    - else hold pc_reg.
+  - `pc_plus_1 <= std_logic_vector(unsigned(pc_reg) + 1);`
+  - `pc_ret_12 <= pc_reg when hwint_pcsave = '1' else pc_plus_1;`
+  - `pc <= x"00000" & pc_reg;`
+  - `pc_ret <= x"00000" & pc_ret_12;`
+  - Next `pc_reg` on rising clk (priority `clr > load_q > taken > pc_en > hold`):
+    - `clr = '1'` -> `(others => '0')`
+    - `elsif load_q = '1'` -> `q_addr`
+    - `elsif taken = '1'` -> `br_target`
+    - `elsif pc_en = '1'` -> `pc_plus_1`
+    - else hold `pc_reg`.
 - **Ports:**
 
 | Port           | Dir | Type    | Signal brief                                                   |
@@ -1719,9 +1851,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/fetch/ram_addr_mux.vhd` — only `entity ram_addr_mux` + `architecture rtl of ram_addr_mux`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/fetch/tb_ram_addr_mux.vhd` — self-checking, implements **every** test T01..T04, prints exactly one `TB_RESULT ram_addr_mux PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ram_addr_mux PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ram_addr_mux` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ram_addr_mux` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/fetch/ram_addr_mux.vhd`, `tb/fetch/tb_ram_addr_mux.vhd`, `reports/ram_addr_mux.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `IF-03` in the §1 master checklist
@@ -1768,9 +1900,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/fetch/if_id_reg.vhd` — only `entity if_id_reg` + `architecture rtl of if_id_reg`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/fetch/tb_if_id_reg.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT if_id_reg PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT if_id_reg PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 if_id_reg` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 if_id_reg` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/fetch/if_id_reg.vhd`, `tb/fetch/tb_if_id_reg.vhd`, `reports/if_id_reg.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `IF-04` in the §1 master checklist
@@ -1830,9 +1962,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/dec_sel.vhd` — only `entity dec_sel` + `architecture rtl of dec_sel`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_dec_sel.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT dec_sel PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT dec_sel PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 dec_sel` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 dec_sel` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/dec_sel.vhd`, `tb/decode/tb_dec_sel.vhd`, `reports/dec_sel.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-01` in the §1 master checklist
@@ -1840,15 +1972,18 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Houses the Decode-stage instruction-skid and two-word assembly datapath: 32-bit Inst Hold register (hold_latch), Hold 2:1 mux (use_hold), 16-bit Word-1 Reg (w1_en, captures [31:16]), DEC SEL 2:1 mux (wait_imm), and 3-bit RD SEL 2:1 mux (swap_state: '0' -> Rdst, '1' -> Rsrc1 for SWAP μOp2).
+- **Brief:** Houses the Decode-stage instruction-skid and two-word assembly datapath with the 32-bit Inst Hold and 16-bit Word-1 Reg merged into **two 16-bit registers** (`hi_reg(15 downto 0)` and `lo_reg(15 downto 0)`, 32 FFs total — D-22), DEC SEL 2:1 mux, and 3-bit RD SEL 2:1 mux (`swap_state`: `'0'` -> Rdst, `'1'` -> Rsrc1 for SWAP μOp2).
 - **Internal Logic:**
-  - inst_hold_reg: rising clk, clr zeroes, hold_latch='1' loads ram_q.
-  - eff_inst = inst_hold_reg when use_hold = '1' else ram_q.
-  - word1_reg(15 downto 0): rising clk, clr zeroes, w1_en='1' loads eff_inst(31 downto 16).
-  - dec_hi(15 downto 0) = word1_reg when wait_imm = '1' else eff_inst(31 downto 16).
-  - Field slice from dec_hi: opcode = dec_hi(15 downto 11), rdst = dec_hi(10 downto 8), rsrc1 = dec_hi(7 downto 5), rsrc2 = dec_hi(4 downto 2), two_word = dec_hi(1), int_idx = dec_hi(0).
-  - imm16 = eff_inst(15 downto 0).
-  - rd_out = rsrc1 when swap_state = '1' else rdst.
+  - On rising `clk`:
+    - If `clr = '1'`: `hi_reg <= (others => '0'); lo_reg <= (others => '0');`
+    - Else:
+      - `if w1_en = '1' then if use_hold = '0' then hi_reg <= ram_q(31 downto 16); end if; elsif hold_latch = '1' and wait_imm = '0' then hi_reg <= ram_q(31 downto 16); end if;`
+      - `if hold_latch = '1' then lo_reg <= ram_q(15 downto 0); end if;`
+  - Combinational:
+    - `dec_hi <= hi_reg when (wait_imm = '1' or use_hold = '1') else ram_q(31 downto 16);`
+    - Field slice from `dec_hi`: `opcode = dec_hi(15 downto 11)`, `rdst_s = dec_hi(10 downto 8)`, `rsrc1_s = dec_hi(7 downto 5)`, `rsrc2 = dec_hi(4 downto 2)`, `two_word = dec_hi(1)`, `int_idx = dec_hi(0)`.
+    - `imm16 <= lo_reg when use_hold = '1' else ram_q(15 downto 0);`
+    - `rd_out <= rsrc1_s when swap_state = '1' else rdst_s;`
 - **Ports:**
 
 | Port         | Dir | Type    | Signal brief                                            |
@@ -1899,9 +2034,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/decoder.vhd` — only `entity decoder` + `architecture rtl of decoder`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_decoder.vhd` — self-checking, implements **every** test T01..T32, prints exactly one `TB_RESULT decoder PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT decoder PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 decoder` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 decoder` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/decoder.vhd`, `tb/decode/tb_decoder.vhd`, `reports/decoder.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-02` in the §1 master checklist
@@ -1993,9 +2128,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/reg_file.vhd` — only `entity reg_file` + `architecture rtl of reg_file`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_reg_file.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT reg_file PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT reg_file PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 reg_file` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 reg_file` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/reg_file.vhd`, `tb/decode/tb_reg_file.vhd`, `reports/reg_file.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-03` in the §1 master checklist
@@ -2003,7 +2138,10 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 8 × 32-bit general-purpose register file (R0–R7, all 8 writable including R0). 1 synchronous write port (rising clk, clr zeroes all 8 registers), 2 combinational read ports with WB write-through bypass: if we = '1' and wr_addr = rsrc1 then rd1 = wr_data else regs(rsrc1) (same for rsrc2/rd2).
+- **Brief:** 8 × 32-bit general-purpose register file (R0–R7, all 8 writable including R0) controlled by generic `SYNC_READ` (D-21):
+  - **`SYNC_READ = false` (`g_comb`, default — used by `tb_reg_file`):** 1 synchronous write port (rising `clk`, `clr` zeroes all 8 registers), 2 combinational read ports with same-cycle WB write-through bypass: `if we = '1' and wr_addr = rsrcK then rdK = wr_data else regs(rsrcK)`.
+  - **`SYNC_READ = true` (`g_sync` — used in `processor.vhd`):** dual-copy 8×32 synchronous-read RAM (`regs_a`, `regs_b`) with registered read addresses (`raddr1_reg`, `raddr2_reg`) enabling FPGA MLAB/BRAM inference and automatic next-cycle write-through in EX1; an 8-bit `valid_mask` (cleared on `clr`, bit set on `we`) and `vld1_q`/`vld2_q` read-valid flags logically zero registers on `clr` without resetting the RAM arrays (outputs `0` when invalid). Also maintains `sim_regs` for simulation visibility.
+- **Generics:** `SYNC_READ : boolean := false`.
 - **Ports:**
 
 | Port      | Dir | Type    | Signal brief                               |
@@ -2046,9 +2184,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/sign_zero_ext.vhd` — only `entity sign_zero_ext` + `architecture rtl of sign_zero_ext`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_sign_zero_ext.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT sign_zero_ext PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT sign_zero_ext PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 sign_zero_ext` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 sign_zero_ext` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/sign_zero_ext.vhd`, `tb/decode/tb_sign_zero_ext.vhd`, `reports/sign_zero_ext.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-04` in the §1 master checklist
@@ -2093,9 +2231,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/ctrl_flush.vhd` — only `entity ctrl_flush` + `architecture rtl of ctrl_flush`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_ctrl_flush.vhd` — self-checking, implements **every** test T01..T03, prints exactly one `TB_RESULT ctrl_flush PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ctrl_flush PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ctrl_flush` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ctrl_flush` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/ctrl_flush.vhd`, `tb/decode/tb_ctrl_flush.vhd`, `reports/ctrl_flush.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-05` in the §1 master checklist
@@ -2150,9 +2288,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/decode/id_ex1_reg.vhd` — only `entity id_ex1_reg` + `architecture rtl of id_ex1_reg`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/decode/tb_id_ex1_reg.vhd` — self-checking, implements **every** test T01..T04, prints exactly one `TB_RESULT id_ex1_reg PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT id_ex1_reg PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 id_ex1_reg` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 id_ex1_reg` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/decode/id_ex1_reg.vhd`, `tb/decode/tb_id_ex1_reg.vhd`, `reports/id_ex1_reg.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `ID-06` in the §1 master checklist
@@ -2160,7 +2298,10 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 173-bit ID/EX1 pipeline register. Always advances on rising clk (no stall port). Synchronous clr (reset_clr) or flush (taken) zeroes all fields (including idex_valid and all control words).
+- **Brief:** 173-bit ID/EX1 pipeline register. Always advances on rising `clk` (no stall port). Controlled by generic `DATAPATH_RESET` (D-21):
+  - `DATAPATH_RESET = true` (default): synchronous `clr` (`reset_clr`) or `flush` (`taken`) zeroes all fields (including `idex_valid` and all control words).
+  - `DATAPATH_RESET = false` (used in `processor.vhd`): `clr`/`flush` zeroes **only** `valid_r`; all other fields unconditionally latch their inputs each rising edge (relying on D-03 valid gating).
+- **Generics:** `DATAPATH_RESET : boolean := true`.
 - **Ports:**
 
 | Port            | Dir | Type    | Signal brief                  |
@@ -2228,9 +2369,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/hazard_unit.vhd` — only `entity hazard_unit` + `architecture rtl of hazard_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_hazard_unit.vhd` — self-checking, implements **every** test T01..T13, prints exactly one `TB_RESULT hazard_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT hazard_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 hazard_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 hazard_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/hazard_unit.vhd`, `tb/control/tb_hazard_unit.vhd`, `reports/hazard_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-01` in the §1 master checklist
@@ -2255,7 +2396,7 @@ end package;
   - if_id_en = not (id_stall or swap_uop1_fire)
   - if_id_flush = taken or mem_op or ret_hold or id_ret_int_now or hlt_active or id_hlt_now or freeze or vec_sel or drain (Note: if id_stall or swap_uop1_fire is '1', hold_latch captures ram_q into Inst Hold so no instruction is lost!)
   - hold_latch = (id_stall or swap_uop1_fire) and ifid_valid and (not use_hold) and (not taken)
-  - id_flush = (taken or id_stall or word1_capture or (not eff_valid) or ret_hold or hlt_active or (wait_imm and (not eff_valid))) and (not hwint_inject)
+  - id_flush = (taken or id_stall or word1_capture or (not eff_valid) or ret_hold or hlt_active) and (not hwint_inject)
   - safe_for_hwint = (not wait_imm) and (not swap_state) and (not ret_hold) and (not hlt_active) and (not (eff_valid and (is_2w or is_swap or is_ret or is_int or is_hlt)))
 - **Ports:**
 
@@ -2277,7 +2418,7 @@ end package;
 | `id_rsrc1`       | in  | `slv3` | From dec_sel                           |
 | `id_rsrc2`       | in  | `slv3` | From dec_sel                           |
 | `idex_valid`     | in  | `sl`   | From id_ex1_reg                        |
-| `idex_m2r`       | in  | `sl`   | idex_wb_ctrl(W_M 2R)                   |
+| `idex_m2r`       | in  | `sl`   | idex_wb_ctrl(W_M2R)                    |
 | `idex_rd`        | in  | `slv3` | From id_ex1_reg                        |
 | `e1e2_valid`     | in  | `sl`   | From ex1_ex2_reg                       |
 | `e1e2_m2r`       | in  | `sl`   | e1e2_wb_ctrl(W_M2R)                    |
@@ -2324,7 +2465,7 @@ end package;
 | **Source file**           | `src/control/issue_fsm.vhd`                                                                                                                                                                                                                                                                                                      |
 | **Testbench**             | `tb/control/tb_issue_fsm.vhd` — tests T01..T10                                                                                                                                                                                                                                                                                   |
 | **Report**                | `reports/issue_fsm.md`                                                                                                                                                                                                                                                                                                           |
-| **Gate**                  | `TB_RESULT issue_fsm PASS` (type st + D-10)                                                                                                                                                                                                                                                                                      |
+| **Gate**                  | `TB_RESULT issue_fsm PASS` (2-bit binary FSM + D-10)                                                                                                                                                                                                                                                                              |
 | **Needs**                 | `proc_pkg` only                                                                                                                                                                                                                                                                                                                  |
 | **Interface at a glance** | **IN (15):** `clk[sl]`, `clr[sl]`, `taken[sl]`, `ifid_valid[sl]`, `id_stall[sl]`, `hold_latch[sl]`, `swap_adv[sl]`, `swap_state[sl]`, `is_2w[sl]`, `is_ret[sl]`, `is_int[sl]`, `is_hlt[sl]`, `freeze[sl]`, `ret_wb_load[sl]`, `vec_pc_load[sl]`<br>**OUT (4):** `wait_imm[sl]`, `ret_hold[sl]`, `hlt_active[sl]`, `use_hold[sl]` |
 
@@ -2334,9 +2475,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/issue_fsm.vhd` — only `entity issue_fsm` + `architecture rtl of issue_fsm`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_issue_fsm.vhd` — self-checking, implements **every** test T01..T10, prints exactly one `TB_RESULT issue_fsm PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT issue_fsm PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 issue_fsm` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 issue_fsm` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/issue_fsm.vhd`, `tb/control/tb_issue_fsm.vhd`, `reports/issue_fsm.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-02` in the §1 master checklist
@@ -2344,9 +2485,9 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Mandatory type st FSM tracking Decode-stage multi-cycle states (S_NORMAL, S_WAIT_IMM, S_RET_INT_HOLD, S_HALT) plus the 1-bit use_hold_reg skid-register valid flag.
+- **Brief:** Two-process **2-bit binary-encoded** FSM (`std_logic_vector(1 downto 0)`: `S_NORMAL="00"`, `S_WAIT_IMM="01"`, `S_RET_INT_HOLD="10"`, `S_HALT="11"`) with explicit sensitivity list on `p_comb` and `when others => next_state <= S_NORMAL;` (D-19), tracking Decode-stage multi-cycle states plus the 1-bit `use_hold_reg` skid-register valid flag.
 - Definition: `eff_valid = ifid_valid or use_hold_reg` (same equation as `hazard_unit`; `use_hold_reg` is the registered `use_hold` output).
-- State Machine (type st is (S_NORMAL, S_WAIT_IMM, S_RET_INT_HOLD, S_HALT);):
+- State Machine (`S_NORMAL="00"`, `S_WAIT_IMM="01"`, `S_RET_INT_HOLD="10"`, `S_HALT="11"`):
   - Priority: clr > taken -> S_NORMAL (also clears use_hold_reg <= '0').
   - From S_NORMAL:
     - If eff_valid and not id_stall and not freeze:
@@ -2413,7 +2554,7 @@ end package;
 | **Source file**           | `src/control/swap_sequencer.vhd`                                                                              |
 | **Testbench**             | `tb/control/tb_swap_sequencer.vhd` — tests T01..T06                                                           |
 | **Report**                | `reports/swap_sequencer.md`                                                                                   |
-| **Gate**                  | `TB_RESULT swap_sequencer PASS` (type st)                                                                     |
+| **Gate**                  | `TB_RESULT swap_sequencer PASS` (1-bit binary FSM)                                                            |
 | **Needs**                 | `proc_pkg` only                                                                                               |
 | **Interface at a glance** | **IN (5):** `clk[sl]`, `clr[sl]`, `taken[sl]`, `swap_in[sl]`, `swap_adv[sl]`<br>**OUT (1):** `swap_state[sl]` |
 
@@ -2423,9 +2564,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/swap_sequencer.vhd` — only `entity swap_sequencer` + `architecture rtl of swap_sequencer`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_swap_sequencer.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT swap_sequencer PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT swap_sequencer PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 swap_sequencer` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 swap_sequencer` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/swap_sequencer.vhd`, `tb/control/tb_swap_sequencer.vhd`, `reports/swap_sequencer.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-03` in the §1 master checklist
@@ -2433,7 +2574,7 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Mandatory type st 2-state FSM (type st is (S_UOP0, S_UOP1);) per Figure 2.
+- **Brief:** Two-process **1-bit binary-encoded** 2-state FSM (`std_logic`: `S_UOP0='0'`, `S_UOP1='1'`) with explicit sensitivity list on `p_comb` and `when others => next_state <= S_UOP0;` (D-19).
 - Transitions:
   - clr='1' or taken='1' -> S_UOP0.
   - S_UOP0: swap_state <= '0'. If swap_in='1' and swap_adv='1' and taken='0' -> S_UOP1.
@@ -2468,7 +2609,7 @@ end package;
 | **Source file**           | `src/control/int_reset_fsm.vhd`                                                                                                                                                                                                                                                                                            |
 | **Testbench**             | `tb/control/tb_int_reset_fsm.vhd` — tests T01..T07                                                                                                                                                                                                                                                                         |
 | **Report**                | `reports/int_reset_fsm.md`                                                                                                                                                                                                                                                                                                 |
-| **Gate**                  | `TB_RESULT int_reset_fsm PASS` (all 12 st states)                                                                                                                                                                                                                                                                          |
+| **Gate**                  | `TB_RESULT int_reset_fsm PASS` (all 12 binary states + Mealy freeze)                                                                                                                                                                                                                                                     |
 | **Needs**                 | `proc_pkg` only                                                                                                                                                                                                                                                                                                            |
 | **Interface at a glance** | **IN (8):** `clk[sl]`, `rst_sync[sl]`, `intr_pulse[sl]`, `soft_int_en[sl]`, `hw_int_en[sl]`, `int_idx[sl]`, `safe_for_hwint[sl]`, `pipe_empty[sl]`<br>**OUT (9):** `reset_clr[sl]`, `drain[sl]`, `freeze[sl]`, `vec_sel[sl]`, `vec_type[slv2]`, `saved_idx[sl]`, `vec_pc_load[sl]`, `hwint_pcsave[sl]`, `hwint_inject[sl]` |
 
@@ -2478,9 +2619,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/int_reset_fsm.vhd` — only `entity int_reset_fsm` + `architecture rtl of int_reset_fsm`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_int_reset_fsm.vhd` — self-checking, implements **every** test T01..T07, prints exactly one `TB_RESULT int_reset_fsm PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT int_reset_fsm PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 int_reset_fsm` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 int_reset_fsm` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/int_reset_fsm.vhd`, `tb/control/tb_int_reset_fsm.vhd`, `reports/int_reset_fsm.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-04` in the §1 master checklist
@@ -2488,17 +2629,17 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Mandatory type st 12-state Reset / Soft-INT / Safe-Drain HWINT sequencer per Figure 2 (type st is (S_RST0, S_RST1, S_RUN, S_INT_VEC, S_VEC_LOAD, S_DRAIN, S_T0, S_T1, S_T2, S_T3, S_T4, S_T5);). Also holds internal 1-bit registers intr_pending and saved_idx_reg.
+- **Brief:** Two-process **4-bit binary-encoded** 12-state Reset / Soft-INT / Safe-Drain HWINT sequencer (`std_logic_vector(3 downto 0)`: `S_RST0="0000"`, `S_RST1="0001"`, `S_RUN="0010"`, `S_INT_VEC="0011"`, `S_VEC_LOAD="0100"`, `S_DRAIN="0101"`, `S_T0="0110"`, `S_T1="0111"`, `S_T2="1000"`, `S_T3="1001"`, `S_T4="1010"`, `S_T5="1011"`) with explicit sensitivity list on `p_comb` and `when others => next_state <= S_RST0;` (D-19). Also holds internal 1-bit registers `intr_pending` and `saved_idx_reg`.
 - **Internal Registers (on rising clk):**
-  - intr_pending: cleared when rst_sync = '1' or on S_RUN -> S_DRAIN acceptance; set when intr_pulse = '1' (and rst_sync = '0').
-  - saved_idx_reg: cleared on rst_sync = '1'; latches int_idx on S_RUN when soft_int_en = '1'.
-- State Output & Transition Table (Exact Match to Figure 2):
+  - `intr_pending`: cleared when `rst_sync = '1'`; else if `intr_pulse = '1'` then `'1'` (takes priority over acceptance clear so back-to-back pulses are not lost — D-20); `elsif state = S_RUN and soft_int_en = '0' and intr_pending = '1' and safe_for_hwint = '1'` then `'0'`.
+  - `saved_idx_reg`: cleared on `rst_sync = '1'`; latches `int_idx` on `S_RUN` when `soft_int_en = '1'`.
+- State Output & Transition Table (Exact Match to `src/control/int_reset_fsm.vhd`):
 
-| State        | Outputs (`'1'` / value; all others `'0'`)                     | Next state                                                                                                       |
-| ------------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `S_RST0`     | `reset_clr='1'`, `freeze='1'`, `vec_sel='1'`, `vec_type="00"` | `S_RST0` if `rst_sync='1'` else `S_RST1`                                                                         |
-| `S_RST1`     | `vec_pc_load='1'`, `freeze='1'`                               | `S_RUN`                                                                                                          |
-| `S_RUN`      | (all `'0'`)                                                   | `S_INT_VEC` if `soft_int_en='1'`; elsif `intr_pending='1'` and `safe_for_hwint='1'` then `S_DRAIN`; else `S_RUN` |
+| State        | Outputs (`'1'` / value; all others `'0'`)                                                                                                       | Next state                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `S_RST0`     | `reset_clr='1'`, `freeze='1'`, `vec_sel='1'`, `vec_type="00"`                                                                                   | `S_RST0` if `rst_sync='1'` else `S_RST1`                                                                         |
+| `S_RST1`     | `vec_pc_load='1'`, `freeze='1'`                                                                                                                 | `S_RUN`                                                                                                          |
+| `S_RUN`      | `freeze='1'` (Mealy, D-20) when `soft_int_en='0'` and `intr_pending='1'` and `safe_for_hwint='1'`; otherwise all `'0'`                          | `S_INT_VEC` if `soft_int_en='1'`; elsif `intr_pending='1'` and `safe_for_hwint='1'` then `S_DRAIN`; else `S_RUN` |
 | `S_INT_VEC`  | `vec_sel='1'`, `vec_type="10"`, `freeze='1'`                  | `S_VEC_LOAD`                                                                                                     |
 | `S_VEC_LOAD` | `vec_pc_load='1'`, `freeze='1'`                               | `S_RUN`                                                                                                          |
 | `S_DRAIN`    | `drain='1'`, `freeze='1'`                                     | `S_T0` if `pipe_empty='1'` else `S_DRAIN`                                                                        |
@@ -2518,8 +2659,8 @@ end package;
 | `clk`            | in  | `sl`   | System clock                                             |
 | `rst_sync`       | in  | `sl`   | Synchronized external reset (input_sync output)          |
 | `intr_pulse`     | in  | `sl`   | 1-cycle interrupt pulse from edge_detect                 |
-| `soft_int_en`    | in  | `sl`   | e2m_valid and e2m_m_ctrl(M_SI NT)                        |
-| `hw_int_en`      | in  | `sl`   | e2m_valid and e2m_m_ctrl(M_HI NT) (monitored/trace port) |
+| `soft_int_en`    | in  | `sl`   | e2m_valid and e2m_m_ctrl(M_SINT)                         |
+| `hw_int_en`      | in  | `sl`   | e2m_valid and e2m_m_ctrl(M_HINT) (monitored/trace port; tied `'0'` in `processor.vhd`) |
 | `int_idx`        | in  | `sl`   | e2m_int_idx from EX2/MEM                                 |
 | `safe_for_hwint` | in  | `sl`   | Safe-point flag from hazard_unit                         |
 | `pipe_empty`     | in  | `sl`   | Pipeline drained flag from top-level                     |
@@ -2563,9 +2704,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/vector_gen.vhd` — only `entity vector_gen` + `architecture rtl of vector_gen`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_vector_gen.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT vector_gen PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT vector_gen PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 vector_gen` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 vector_gen` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/vector_gen.vhd`, `tb/control/tb_vector_gen.vhd`, `reports/vector_gen.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-05` in the §1 master checklist
@@ -2610,9 +2751,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/control/fwd_unit.vhd` — only `entity fwd_unit` + `architecture rtl of fwd_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/control/tb_fwd_unit.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT fwd_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT fwd_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 fwd_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 fwd_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/control/fwd_unit.vhd`, `tb/control/tb_fwd_unit.vhd`, `reports/fwd_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `CTL-06` in the §1 master checklist
@@ -2680,9 +2821,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute1/alu_ctrl.vhd` — only `entity alu_ctrl` + `architecture rtl of alu_ctrl`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute1/tb_alu_ctrl.vhd` — self-checking, implements **every** test T01..T02, prints exactly one `TB_RESULT alu_ctrl PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT alu_ctrl PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 alu_ctrl` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 alu_ctrl` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute1/alu_ctrl.vhd`, `tb/execute1/tb_alu_ctrl.vhd`, `reports/alu_ctrl.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX1-01` in the §1 master checklist
@@ -2723,9 +2864,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute1/alu.vhd` — only `entity alu` + `architecture rtl of alu`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute1/tb_alu.vhd` — self-checking, implements **every** test T01..T08, prints exactly one `TB_RESULT alu PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT alu PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 alu` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 alu` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute1/alu.vhd`, `tb/execute1/tb_alu.vhd`, `reports/alu.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX1-02` in the §1 master checklist
@@ -2745,6 +2886,7 @@ end package;
   - ALU_PSB: res = b; c = '0'.
   - ALU_INC: tmp33 = ('0' & unsigned(a)) + 1; res = tmp33(31 downto 0); c = tmp33(32).
   - Common flags: z = '1' when res = x"00000000" else '0'; n = res(31).
+- **Implementation Note (`src/execute1/alu.vhd`, D-22):** bit-exact with the equations above, implemented using a shared single 33-bit arithmetic+logic carry chain (34-bit `ext_a`/`ext_b` with LSB `arith_cin` injection folding ADD/SUB/INC/AND/NOT/PSA/PSB) and a unified 33-bit bit-reversed 3-stage radix barrel shifter (`shamt(4)`, `shamt(3 downto 2)`, `shamt(1 downto 0)`) folding SHL (carry at `sh3(0)`) and SHR.
 - **Ports:**
 
 | Port       | Dir | Type    | Signal brief                                       |
@@ -2788,9 +2930,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute1/ex1_ex2_reg.vhd` — only `entity ex1_ex2_reg` + `architecture rtl of ex1_ex2_reg`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute1/tb_ex1_ex2_reg.vhd` — self-checking, implements **every** test T01..T03, prints exactly one `TB_RESULT ex1_ex2_reg PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ex1_ex2_reg PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ex1_ex2_reg` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ex1_ex2_reg` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute1/ex1_ex2_reg.vhd`, `tb/execute1/tb_ex1_ex2_reg.vhd`, `reports/ex1_ex2_reg.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX1-03` in the §1 master checklist
@@ -2798,7 +2940,10 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 161-bit EX1/EX2 pipeline register. Always advances on rising clk. Synchronous clr (reset_clr) or flush (taken) zeroes all fields.
+- **Brief:** 161-bit EX1/EX2 pipeline register. Always advances on rising `clk`. Controlled by generic `DATAPATH_RESET` (D-21):
+  - `DATAPATH_RESET = true` (default): synchronous `clr` (`reset_clr`) or `flush` (`taken`) zeroes all fields.
+  - `DATAPATH_RESET = false` (used in `processor.vhd`): `clr`/`flush` zeroes **only** `valid_r`; all other fields unconditionally latch their inputs each rising edge (relying on D-03 valid gating).
+- **Generics:** `DATAPATH_RESET : boolean := true`.
 - **Ports:**
 
 | Port            | Dir | Type    | Signal brief                          |
@@ -2859,9 +3004,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute1/ex1_stage.vhd` — only `entity ex1_stage` + `architecture rtl of ex1_stage`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute1/tb_ex1_stage.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT ex1_stage PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg`, COM-02, COM-03, EX1-01, EX1-02 — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg`, COM-02, COM-03, EX1-01, EX1-02 — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ex1_stage PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ex1_stage` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ex1_stage` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute1/ex1_stage.vhd`, `tb/execute1/tb_ex1_stage.vhd`, `reports/ex1_stage.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX1-04` in the §1 master checklist
@@ -2921,9 +3066,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/branch_unit.vhd` — only `entity branch_unit` + `architecture rtl of branch_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_branch_unit.vhd` — self-checking, implements **every** test T01..T03, prints exactly one `TB_RESULT branch_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT branch_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 branch_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 branch_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/branch_unit.vhd`, `tb/execute2/tb_branch_unit.vhd`, `reports/branch_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-01` in the §1 master checklist
@@ -2974,9 +3119,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/ccr_unit.vhd` — only `entity ccr_unit` + `architecture rtl of ccr_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_ccr_unit.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT ccr_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ccr_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ccr_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ccr_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/ccr_unit.vhd`, `tb/execute2/tb_ccr_unit.vhd`, `reports/ccr_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-02` in the §1 master checklist
@@ -2984,7 +3129,7 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Holds 4-bit CCR[3:0] ([0]=Z, [1]=N, [2]=C, [3]='0') and 4-bit Saved_CCR[3:0] (D-01). All inputs are already valid-gated by ex2_stage / wb_stage.
+- **Brief:** Holds internal **3-bit** `ccr_reg(2 downto 0)` and **3-bit** `saved_ccr_reg(2 downto 0)` (zero-extended to 4-bit outputs `'0' & ...`, `[0]=Z`, `[1]=N`, `[2]=C`, `[3]='0'` — D-01, D-22). All inputs are already valid-gated by `ex2_stage` / `wb_stage`.
 - Exact Update on Rising clk:
   - If clr = '1': ccr_reg <= "0000"; saved_ccr_reg <= "0000".
   - Else:
@@ -3044,9 +3189,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/sp_unit.vhd` — only `entity sp_unit` + `architecture rtl of sp_unit`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_sp_unit.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT sp_unit PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT sp_unit PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 sp_unit` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 sp_unit` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/sp_unit.vhd`, `tb/execute2/tb_sp_unit.vhd`, `reports/sp_unit.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-03` in the §1 master checklist
@@ -3054,7 +3199,7 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 32-bit Stack Pointer register (resets to 0x00000FFF on clr) plus combinational ±1 adder (sp_inc='1' => sp_reg + 1, sp_inc='0' => sp_reg - 1).
+- **Brief:** Internal **12-bit** Stack Pointer register `sp_reg(11 downto 0)` (resets to `SP_INIT_VAL(11 downto 0) = x"FFF"` on `clr`) plus combinational 12-bit `±1` adder (`sp_delta = x"001"` when `sp_inc='1'` else `x"FFF"`, modulo-4096 wrap), zero-extended to 32-bit outputs `sp_old` and `sp_next` (D-22).
 - **Ports:**
 
 | Port      | Dir | Type    | Signal brief                                                          |
@@ -3094,9 +3239,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/ea_adder.vhd` — only `entity ea_adder` + `architecture rtl of ea_adder`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_ea_adder.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT ea_adder PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ea_adder PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ea_adder` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ea_adder` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/ea_adder.vhd`, `tb/execute2/tb_ea_adder.vhd`, `reports/ea_adder.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-04` in the §1 master checklist
@@ -3146,9 +3291,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/ex2_mem_reg.vhd` — only `entity ex2_mem_reg` + `architecture rtl of ex2_mem_reg`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_ex2_mem_reg.vhd` — self-checking, implements **every** test T01..T03, prints exactly one `TB_RESULT ex2_mem_reg PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ex2_mem_reg PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ex2_mem_reg` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ex2_mem_reg` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/ex2_mem_reg.vhd`, `tb/execute2/tb_ex2_mem_reg.vhd`, `reports/ex2_mem_reg.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-05` in the §1 master checklist
@@ -3156,7 +3301,10 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 90-bit EX2/MEM pipeline register. Always advances on rising clk. Synchronous clr (reset_clr) zeroes all fields (never flushed by taken because EX2 instructions are older than or equal to the branch).
+- **Brief:** 90-bit EX2/MEM pipeline register. Always advances on rising `clk` (never flushed by `taken` because EX2 instructions are older than or equal to the branch). Controlled by generic `DATAPATH_RESET` (D-21):
+  - `DATAPATH_RESET = true` (default): synchronous `clr` (`reset_clr`) zeroes all fields.
+  - `DATAPATH_RESET = false` (used in `processor.vhd`): `clr` zeroes **only** `valid_r`; all other fields unconditionally latch their inputs each rising edge (relying on D-03 valid gating).
+- **Generics:** `DATAPATH_RESET : boolean := true`.
 - **Ports:**
 
 | Port           | Dir | Type    | Signal brief                  |
@@ -3206,9 +3354,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/execute2/ex2_stage.vhd` — only `entity ex2_stage` + `architecture rtl of ex2_stage`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/execute2/tb_ex2_stage.vhd` — self-checking, implements **every** test T01..T06, prints exactly one `TB_RESULT ex2_stage PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg`, COM-02, EX2-01, EX2-02, EX2-03, EX2-04 — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg`, COM-02, EX2-01, EX2-02, EX2-03, EX2-04 — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT ex2_stage PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 ex2_stage` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 ex2_stage` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/execute2/ex2_stage.vhd`, `tb/execute2/tb_ex2_stage.vhd`, `reports/ex2_stage.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `EX2-06` in the §1 master checklist
@@ -3271,9 +3419,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/memwb/mem_wb_reg.vhd` — only `entity mem_wb_reg` + `architecture rtl of mem_wb_reg`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/memwb/tb_mem_wb_reg.vhd` — self-checking, implements **every** test T01..T02, prints exactly one `TB_RESULT mem_wb_reg PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT mem_wb_reg PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 mem_wb_reg` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 mem_wb_reg` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/memwb/mem_wb_reg.vhd`, `tb/memwb/tb_mem_wb_reg.vhd`, `reports/mem_wb_reg.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `MW-01` in the §1 master checklist
@@ -3281,7 +3429,10 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** 41-bit MEM/WB pipeline register (load data is NOT registered here because unified_ram output q is already registered synchronously!). Always advances on rising clk; clr (reset_clr) zeroes all fields.
+- **Brief:** 41-bit MEM/WB pipeline register (load data is NOT registered here because `unified_ram` output `q` is already registered synchronously!). Always advances on rising `clk`. Controlled by generic `DATAPATH_RESET` (D-21):
+  - `DATAPATH_RESET = true` (default): synchronous `clr` (`reset_clr`) zeroes all fields.
+  - `DATAPATH_RESET = false` (used in `processor.vhd`): `clr` zeroes **only** `valid_r`; all other fields unconditionally latch their inputs each rising edge (relying on D-03 valid gating).
+- **Generics:** `DATAPATH_RESET : boolean := true`.
 - **Ports:**
 
 | Port          | Dir | Type    | Signal brief                  |
@@ -3322,9 +3473,9 @@ end package;
 - [ ] **Read** this card, §4 (standards), §5.5 (priority rules) and every `D-xx` decision it cites
 - [ ] **Write** `src/memwb/wb_stage.vhd` — only `entity wb_stage` + `architecture rtl of wb_stage`; every generic/port below, exact order, name, width, direction
 - [ ] **Write** `tb/memwb/tb_wb_stage.vhd` — self-checking, implements **every** test T01..T05, prints exactly one `TB_RESULT wb_stage PASS|FAIL <n>` line
-- [ ] **Compile** (`ghdl -a --std=08`) after: `proc_pkg` — 0 errors
+- [ ] **Compile** (`ghdl -a --std=93`) after: `proc_pkg` — 0 errors
 - [ ] **Run** the testbench → `TB_RESULT wb_stage PASS` (0 errors)
-- [ ] **Synth** `ghdl --synth --std=08 wb_stage` → 0 latches, 0 warnings
+- [ ] **Synth** `ghdl --synth --std=93 wb_stage` → 0 latches, 0 warnings
 - [ ] **SAVE** to disk: `src/memwb/wb_stage.vhd`, `tb/memwb/tb_wb_stage.vhd`, `reports/wb_stage.md` (`STATUS: DONE`)
 - [ ] **SEND** all three files, complete and unabbreviated, in the chat (Delivery Block §2.2)
 - [ ] **TICK** `MW-02` in the §1 master checklist
@@ -3377,7 +3528,7 @@ end package;
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Source file**           | `src/top/processor.vhd`                                                                                                                                                                 |
 | **Report**                | `reports/processor.md`                                                                                                                                                                  |
-| **Gate**                  | compiles + `ghdl --synth --std=08 processor` clean                                                                                                                                      |
+| **Gate**                  | compiles + `ghdl --synth --std=93 processor` clean                                                                                                                                      |
 | **Needs**                 | all VHDL tasks (PKG-01 … MW-02); wiring contract = §5.10                                                                                                                                |
 | **Interface at a glance** | **IN (4):** `clk[sl]`, `rst[sl]`, `intr[sl]`, `in_port[slv32]`<br>**OUT (6):** `out_port[slv32]`, `dbg_pc[slv32]`, `dbg_sp[slv32]`, `dbg_ccr[slv4]`, `dbg_halted[sl]`, `dbg_out_en[sl]` |
 
@@ -3392,7 +3543,7 @@ end package;
 - [ ] Instantiate **Groups E, F, G** (`u_ex1`, `u_e1e2`, `u_ex2`, `u_e2m`, `u_mwb`, `u_wb`)
 - [ ] Write **Group H** glue (equations below) and the 6 debug/output assignments
 - [ ] Verify **every wire** against §5.10 and each entity card's port table (name, width, direction); no port left unconnected except the ones marked `x`
-- [ ] Compile the full `compile_order.txt` list; `ghdl --synth --std=08 processor` → 0 latches, 0 multi-drivers, 0 combinational loops
+- [ ] Compile the full `compile_order.txt` list; `ghdl --synth --std=93 processor` → 0 latches, 0 multi-drivers, 0 combinational loops
 - [ ] SAVE `src/top/processor.vhd`, `reports/processor.md`
 - [ ] SEND both
 - [ ] TICK `TOP-01`
@@ -3400,8 +3551,8 @@ end package;
 
 **Contract (normative — implement verbatim)**
 
-- **Brief:** Pure structural netlist + minimal combinational glue wiring all 34 sub-entity types (36 VHDL files in total, incl. package and top) into the complete 6-stage pipelined Von-Neumann CPU.
-- **Generics:** INIT_FILE : string := "" (passed directly to unified_ram).
+- **Brief:** Structural netlist + area/FF-pruning & stage-folding glue wiring all 34 sub-entity types (36 VHDL files in total, incl. package and top) into the complete 6-stage pipelined Von-Neumann CPU (D-21, D-23).
+- **Generics:** `INIT_FILE : string := "NONE"` (passed directly to `unified_ram`).
 - **Top-Level Ports:**
 
 | Port         | Dir | Type    | Signal brief                                                                                                       |
@@ -3417,25 +3568,58 @@ end package;
 | `dbg_halted` | out | `sl`    | Debug monitor: hlt_active (used by tb_processor to detect HLT completion!)                                         |
 | `dbg_out_en` | out | `sl`    | Debug strobe: `mwb_valid and mwb_wb_ctrl(W_OUT)` — high for exactly the cycle in which `out_port` is loaded (D-13) |
 
-- **Exact Glue Equations Inside processor.vhd:**
-  - mem_rd_eff <= e2m_valid and e2m_m_ctrl(M_RD);
-  - mem_wr_eff <= e2m_valid and e2m_m_ctrl(M_WR);
-  - mem_op <= mem_rd_eff or mem_wr_eff;
-  - soft_int_eff <= e2m_valid and e2m_m_ctrl(M_SINT);
-  - hw_int_eff <= e2m_valid and e2m_m_ctrl(M_HINT);
-  - load_q <= vec_pc_load or ret_wb_load;
-  - id_valid_eff <= ifid_valid or use_hold or hwint_inject;
-  - pipe_empty <= not (ifid_valid or use_hold or idex_valid or e1e2_valid or e2m_valid or mwb_valid);
-  - dbg_pc <= pc; dbg_sp <= sp; dbg_ccr <= ccr; dbg_halted <= hlt_active;
-  - dbg_out_en <= mwb_valid and mwb_wb_ctrl(W_OUT);
+- **Exact Glue Equations Inside `processor.vhd` (matching `src/top/processor.vhd` verbatim):**
+  - **Group C (decode / ID→EX1 pruning):**
+    - `id_valid_post    <= id_valid_eff and (not id_flush);`
+    - `is_ldd_id        <= cf_m_ctrl(M_RD) and (not cf_ex2_ctrl(X2_SPWE));`
+    - `idex_imm32_in    <= x"000" & "000" & id_imm32(16) & id_imm32(15 downto 0);`
+    - `idex_ex1_ctrl_in <= (ALU_ADD & "100") when is_ldd_id = '1' else cf_ex1_ctrl;`
+    - `idex_ex2_ctrl_in <= cf_ex2_ctrl(15 downto 10) & "000000" & cf_ex2_ctrl(X2_SPWE) & "00" & cf_ex2_ctrl(X2_SAVE);`
+    - `idex_m_ctrl_in   <= cf_m_ctrl(3 downto 1) & '0';`
+    - `idex_wb_ctrl_in  <= cf_wb_ctrl(W_REGW) & '0' & cf_wb_ctrl(W_OUT downto W_RTI);`
+    - `idex_imm32_eff   <= (15 downto 0 => idex_imm32(16)) & idex_imm32(15 downto 0);`
+    - `idex_m2r_eff     <= idex_m_ctrl(M_RD) and idex_wb_ctrl(W_REGW);`
+    - `e1e2_m2r_eff     <= e1e2_m_ctrl(M_RD) and e1e2_wb_ctrl(W_REGW);`
+    - `e2m_m2r_eff      <= e2m_m_ctrl(M_RD) and e2m_wb_ctrl(W_REGW);`
+  - **Group E (EX1 SrcB/WData/EA folding):**
+    - `idex_b_or_imm    <= idex_imm32_eff when idex_ex1_ctrl(X1_SRCB) = '1' else rf_rd2;`
+    - `idex_wdsel       <= (idex_ex2_ctrl(X2_BREN) and idex_m_ctrl(M_WR)) or idex_ex2_ctrl(X2_SAVE);`
+    - `ex1_alt_in       <= (x"00000" & idex_pc_ret(11 downto 0)) when idex_wdsel = '1' else in_port;`
+    - `ex1_insel_eff    <= idex_ex1_ctrl(X1_INSEL) or idex_wdsel;`
+    - `ex1_ctrl_to_ex1  <= idex_ex1_ctrl(X1_ALUOP_H downto X1_ALUOP_L) & '0' & ex1_insel_eff & idex_ex1_ctrl(X1_NOFWD);`
+    - `is_ldd_ex1       <= idex_m_ctrl(M_RD) and (not idex_ex2_ctrl(X2_SPWE));`
+    - `is_std_ex1       <= idex_m_ctrl(M_WR) and (not idex_ex2_ctrl(X2_SPWE));`
+    - `std_ea           <= std_logic_vector(unsigned(b_fwd(11 downto 0)) + unsigned(idex_imm32(11 downto 0)));`
+    - `ex1_addr_or_imm  <= ex1_res(11 downto 0) when is_ldd_ex1 = '1' else std_ea when is_std_ex1 = '1' else idex_imm32(11 downto 0);`
+    - `e1e2_imm32_in    <= x"00000" & ex1_addr_or_imm;`
+  - **Group F (EX2 control reconstruction):**
+    - `e1e2_clrf_eff    <= e1e2_ex2_ctrl(X2_BREN) and (not (e1e2_ex2_ctrl(X2_BRT_H) and e1e2_ex2_ctrl(X2_BRT_L)));`
+    - `e1e2_asrc_eff    <= (e1e2_ex2_ctrl(X2_SPWE) and e1e2_m_ctrl(M_RD)) & (not e1e2_ex2_ctrl(X2_SPWE));`
+    - `ex2_ctrl_to_ex2  <= e1e2_ex2_ctrl(X2_BREN) & e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) & e1e2_ex2_ctrl(X2_FWE_C) & e1e2_ex2_ctrl(X2_FWE_ZN) & e1e2_ex2_ctrl(X2_SETC) & e1e2_clrf_eff & e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L) & '1' & e1e2_asrc_eff & e1e2_ex2_ctrl(X2_SPWE) & e1e2_m_ctrl(M_RD) & '0' & e1e2_ex2_ctrl(X2_SAVE);`
+  - **Group G (MEM/WB `W_M2R` restore):**
+    - `mwb_wb_ctrl_in   <= e2m_wb_ctrl(W_REGW) & e2m_m2r_eff & e2m_wb_ctrl(W_OUT downto W_RTI);`
+  - **Group H (global glue & debug outputs):**
+    - `mem_rd_eff       <= e2m_valid and e2m_m_ctrl(M_RD);`
+    - `mem_wr_eff       <= e2m_valid and e2m_m_ctrl(M_WR);`
+    - `mem_op           <= mem_rd_eff or mem_wr_eff;`
+    - `soft_int_eff     <= e2m_valid and e2m_m_ctrl(M_SINT);`
+    - `load_q           <= vec_pc_load or ret_wb_load;`
+    - `id_valid_eff     <= ifid_valid or use_hold or hwint_inject;`
+    - `pipe_empty       <= not(ifid_valid or use_hold or idex_valid or e1e2_valid or e2m_valid or mwb_valid);`
+    - `dbg_pc <= pc; dbg_sp <= sp; dbg_ccr <= ccr; dbg_halted <= hlt_active;`
+    - `dbg_out_en <= mwb_valid and mwb_wb_ctrl(W_OUT);`
 - **Critical Top-Level Verification Checklist (Integrator MUST verify every wire):**
-  - [ ] rst -> u_rst_sync (input_sync) -> rst_sync -> int_reset_fsm.rst_sync.
-  - [ ] intr -> u_intr_sync (input_sync) -> intr_sync -> u_intr_edge (edge_detect, clr => reset_clr) -> intr_pulse -> int_reset_fsm.intr_pulse.
-  - [ ] reset_clr (from int_reset_fsm) drives clr of pc_unit, if_id_reg, dec_sel, reg_file, id_ex1_reg, issue_fsm, swap_sequencer, ex1_ex2_reg, ex2_stage, ex2_mem_reg, mem_wb_reg, wb_stage, and u_intr_edge.
-  - [ ] if_id_reg.pc_save_en <= hwint_pcsave and if_id_reg.valid_in <= '1'.
-  - [ ] id_ex1_reg.flush <= taken and ex1_ex2_reg.flush <= taken.
-  - [ ] ctrl_flush.flush <= id_flush and ctrl_flush.valid_in <= id_valid_eff; id_ex1_reg takes its control/valid inputs from ctrl_flush outputs, not from the decoder.
-  - [ ] ex2_stage.rti_en <= wb_stage.rti_en_eff; unified_ram.we <= mem_wr_eff; ram_addr_mux.mem_op <= mem_op.
+  - [ ] `rst -> u_rst_sync (input_sync) -> rst_sync -> int_reset_fsm.rst_sync`.
+  - [ ] `intr -> u_intr_sync (input_sync) -> intr_sync -> u_intr_edge (edge_detect, clr => reset_clr) -> intr_pulse -> int_reset_fsm.intr_pulse`.
+  - [ ] `u_irfsm.hw_int_en <= '0'` (`hw_int_eff` pruned — D-23) and `u_ram.wdata <= e2m_res` (`e2m_wdata` left `open`, `wdata_in => ZERO32`).
+  - [ ] `reset_clr` (from `int_reset_fsm`) drives `clr` of `pc_unit`, `if_id_reg`, `dec_sel`, `reg_file`, `id_ex1_reg`, `issue_fsm`, `swap_sequencer`, `ex1_ex2_reg`, `ex2_stage`, `ex2_mem_reg`, `mem_wb_reg`, `wb_stage`, and `u_intr_edge`.
+  - [ ] `u_rf` uses `SYNC_READ => true`; `u_idex`, `u_e1e2`, `u_e2m`, `u_mwb` use `DATAPATH_RESET => false` (D-21).
+  - [ ] `if_id_reg.pc_save_en <= hwint_pcsave` and `if_id_reg.valid_in <= '1'`.
+  - [ ] `id_ex1_reg.flush <= taken` and `ex1_ex2_reg.flush <= taken`.
+  - [ ] `u_cflush.flush <= '0'` and `u_cflush.valid_in <= id_valid_post` (`id_valid_eff and (not id_flush)`); `id_ex1_reg` receives pruned control/valid/imm17 from `u_cflush` glue (D-23).
+  - [ ] `u_ex1` folds SrcB (`idex_b_or_imm`) and PC_ret/WData (`ex1_alt_in`, `ex1_insel_eff`); `u_e1e2` receives folded `ex1_addr_or_imm`; `u_ex2` receives reconstructed `ex2_ctrl_to_ex2` with `X2_EASEL => '1'` (since `e1e2_b_fwd` is tied to `ZERO32`).
+  - [ ] `u_haz` and `u_fwd` receive reconstructed `idex_m2r_eff`, `e1e2_m2r_eff`, `e2m_m2r_eff`; `u_mwb` restores `W_M2R` via `mwb_wb_ctrl_in`.
+  - [ ] `ex2_stage.rti_en <= wb_stage.rti_en_eff`; `unified_ram.we <= mem_wr_eff`; `ram_addr_mux.mem_op <= mem_op`.
   - [ ] `dbg_out_en` toggles exactly once per executed `OUT` (checked in `tb_processor`).
 
 ---
@@ -3581,7 +3765,7 @@ For each program: write `.asm` → `python3 asm/assemble.py in.asm out.mem` → 
   8. `src/memwb/*.vhd` (mem_wb_reg, wb_stage)
   9. `src/top/processor.vhd`
   10. all `tb/<stage>/tb_*.vhd`
-- [ ] **`sim/run_all.sh`** — runs `ghdl -a --std=08` over `compile_order.txt`; runs every unit testbench verifying `TB_RESULT <entity> PASS`; runs `assemble.py` + `iss.py` on P01–P20; runs `tb_processor` on all 20 programs; runs `ghdl --synth --std=08 processor`; **exits non-zero on ANY failure**.
+- [ ] **`sim/run_all.sh`** — runs `ghdl -a --std=93` over `compile_order.txt`; runs every unit testbench verifying `TB_RESULT <entity> PASS`; runs `assemble.py` + `iss.py` on P01–P20; runs `tb_processor` on all 20 programs; runs `ghdl --synth --std=93 processor`; **exits non-zero on ANY failure**.
 - [ ] **`sim/run_all.do`** — ModelSim/Questa equivalent batch script compiling in `compile_order.txt` order and running all unit + top-level testbenches.
 - [ ] SAVE
 - [ ] SEND
@@ -3597,7 +3781,7 @@ For each program: write `.asm` → `python3 asm/assemble.py in.asm out.mem` → 
 - [ ] Run `sim/run_all.sh` from a clean checkout — exits 0
 - [ ] All 34 unit testbenches print `TB_RESULT <entity> PASS`
 - [ ] `tb_processor` passes P01..P20 (20/20)
-- [ ] `ghdl --synth --std=08 processor` (and Quartus if available): **0 latches, 0 multi-drivers, 0 combinational loops**, M10K inferred for `unified_ram`
+- [ ] `ghdl --synth --std=93 processor` (and Quartus if available): **0 latches, 0 multi-drivers, 0 combinational loops**, M10K inferred for `unified_ram` and MLAB/BRAM inferred for `reg_file` (`SYNC_READ => true`)
 - [ ] SAVE log files
 - [ ] SEND logs (or the key excerpts + counts)
 - [ ] TICK `REV-01`
@@ -3632,7 +3816,7 @@ INSTRUCTIONS FOR SWARM AGENT:
    unchecked.
 3. Work on ONE task/entity at a time. Match EVERY entity name, generic, port name,
    direction, width, encoding, priority rule and test case in §4, §5 and §6 verbatim.
-4. Follow the Mandatory FSM Style (`type st is (...)`) in §4.3 for issue_fsm,
+4. Follow the Mandatory FSM Style (explicit binary state encoding + explicit sensitivity list) in §4.3 for issue_fsm,
    swap_sequencer and int_reset_fsm.
 5. IMMEDIATE PERSISTENCE + SEND-ON-COMPLETE (QUOTA GUARD): the instant your entity
    compiles cleanly and its testbench prints `TB_RESULT <entity> PASS`:
@@ -3654,10 +3838,10 @@ INSTRUCTIONS FOR SWARM AGENT:
 
 ## 9. REVIEWER SIGN-OFF CHECKLIST
 
-- [x] All 36 VHDL files in `src/` adhere strictly to §4 (VHDL-2008, no forbidden packages, lower_snake_case, `type st` FSMs, zero latches).
+- [x] All 36 VHDL files in `src/` adhere strictly to §4 (VHDL-1993, no forbidden packages, lower_snake_case, explicit binary-encoded FSMs, zero latches).
 - [x] All 34 unit testbenches **and** `tb_processor` pass with `TB_RESULT <entity> PASS` (0 errors).
 - [x] All 20 assembly programs P01–P20 match `asm/iss.py` golden traces bit-for-bit.
-- [x] `ghdl --synth --std=08 processor` (and Quartus synthesis if available) completes with 0 latches, 0 multi-drivers, 0 combinational loops, and infers M10K RAM for `unified_ram`.
+- [x] `ghdl --synth --std=93 processor` (and Quartus synthesis if available) completes with 0 latches, 0 multi-drivers, 0 combinational loops, and infers M10K RAM for `unified_ram` and MLAB/BRAM for `reg_file` (`SYNC_READ => true`).
 - [x] `processor.vhd` matches the §5.10 wiring map instance-for-instance (labels, port maps, Group H glue incl. `dbg_out_en`); no undriven or multi-driven net.
 - [x] `.exp` files follow §5.9.3 and every program obeys §5.9.5 (S-1..S-6).
 - [x] All 43 checkboxes in §1 are `[x]` (100.0 % COMPLETE).
@@ -3679,7 +3863,7 @@ Any change to a name, port, width, encoding or timing contract must be logged he
 | D-04 | R0 general-purpose register                           | R0 is fully writable and participates normally in forwarding and load-use hazard detection (never hardwired to 0).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | D-05 | SUB/CMP Carry flag & SHL shamt=0                      | SUB/CMP set `C='1'` on unsigned borrow (`unsigned(A) < unsigned(B)`). SHL with shamt = 0 sets `C='0'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | D-06 | `if_id_reg` pc_ret preservation                       | Dedicated `pc_save_en` (`hwint_pcsave`) loads `ifid_pc_ret` during HWINT `S_T0`; `if_id_flush` clears `ifid_valid` only, preserving `ifid_pc_ret` if `id_stall` and `mem_op` occur simultaneously.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| D-07 | Split of Hazard Unit into `hazard_unit` + `issue_fsm` | Combinational stall/flush/enable logic is isolated in `hazard_unit.vhd`; sequential multi-cycle state (`S_NORMAL`, `S_WAIT_IMM`, `S_RET_INT_HOLD`, `S_HALT`, `use_hold`) is isolated in `issue_fsm.vhd` (`type st`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| D-07 | Split of Hazard Unit into `hazard_unit` + `issue_fsm` | Combinational stall/flush/enable logic is isolated in `hazard_unit.vhd`; sequential multi-cycle state (`S_NORMAL`, `S_WAIT_IMM`, `S_RET_INT_HOLD`, `S_HALT`, `use_hold`) is isolated in `issue_fsm.vhd` (initially `type st`; explicit 2-bit binary per D-19).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | D-08 | `pipe_empty` includes `use_hold`                      | `pipe_empty` requires `use_hold='0'` in addition to all 5 pipeline-register valid bits so HWINT `S_DRAIN` never leaves a skidded instruction in Inst Hold.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | D-09 | `addr_src[1:0]` encoding                              | Normative per Report §5.1: `00` = SP_old, `01` = EA, `10` = SP±1, `11` = `0x000` (overrides DrawIO visual pin order).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | D-10 | Two-word instruction + MemOp bubble                   | `issue_fsm` stays in `S_WAIT_IMM` until `eff_valid='1'` and `id_stall='0'`, preventing a MemOp bubble from corrupting Word 2 capture.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -3690,5 +3874,11 @@ Any change to a name, port, width, encoding or timing contract must be logged he
 | D-15 | Early start of software tasks                         | SW-01..SW-03 have no VHDL dependency and may run in parallel with Waves 0–4 (Wave Gate still applies to every VHDL task and to TOP-02 / SIM-01 / REV-\*).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D-16 | Audit against Report + schematic                      | Report §1–§6 (ISA, decoder truth table, widths 173/161/90/41/65, events) and `_Diagram.drawio` re-verified against this file: no behavioural conflict. Schematic-only gaps (normative here, not drawn): `issue_fsm` block and its `ret_hold`/`hlt_active`/`use_hold`/`wait_imm` lines to hazard/dec_sel/Int FSM; 2-FF `input_sync` on `rst`/`intr`; valid-gating of `soft_int_eff`/`hw_int_eff`/`rf_we`/`ret_wb_load`/`rti_en_eff`; `load_q = vec_pc_load or ret_wb_load`; `pipe_empty` incl. `use_hold` (D-08); `dbg_out_en`; `freeze` to hazard/PC; `reset_clr` fan-out. Schematic typos: Mem Addr mux pin order (D-09); safe-flag label `HLT` should read `~HLT`. Tests/contract edits: see §3. |
 | D-17 | Chat output & file delivery override                  | Per user directive: do **not** paste file contents, Delivery Blocks, or extra prose/reports in chat; save/edit all deliverables directly on disk and output only the terminal command(s) to run. |
+| D-18 | VHDL-1993 compatibility across `src/`                 | All 36 `src/` files target VHDL-1993 (`ghdl --std=93`, compatible with VHDL-2008 and Quartus): explicit sensitivity lists instead of `process (all)`; fixed 32-bit `reg_en.RST_VAL` (uses `RST_VAL(W-1 downto 0)`, sim-only `assert (W >= 1) and (W <= 32)` under `-- synthesis translate_off/on`); `unified_ram` & `processor` default `INIT_FILE := "NONE"` (accepting `""` or `"NONE"`) with a custom VHDL-1993 `hex_val`/`init_ram` loader using `std.textio` only (no `std_logic_textio`) under `-- synthesis translate_off/on`, and explicit read-before-write M10K RAM. |
+| D-19 | Explicit binary-encoded FSMs                          | Replaced enumerated `type st` with explicit binary constants, explicit `p_comb` sensitivity lists, and `when others => next_state <= <reset_state>;`: `issue_fsm` (`std_logic_vector(1 downto 0)`, `"00"`–`"11"`), `swap_sequencer` (`std_logic`, `'0'`/`'1'`), and `int_reset_fsm` (`std_logic_vector(3 downto 0)`, `"0000"`–`"1011"`). |
+| D-20 | `int_reset_fsm` Mealy `freeze` & `intr_pending` prio  | On `S_RUN -> S_DRAIN` (`soft_int_en='0' and intr_pending='1' and safe_for_hwint='1'`), `int_reset_fsm` asserts Mealy `freeze='1'` immediately so fetch halts and IF/ID flushes while the safe ID instruction issues and PC stays at the exact resume address. In `p_state`, `intr_pulse='1'` takes priority over acceptance clear so back-to-back interrupt pulses are never lost. |
+| D-21 | `reg_file.SYNC_READ` & pipeline `DATAPATH_RESET`      | Added `reg_file.SYNC_READ : boolean := false` (`true` in `processor.vhd`: dual-copy 8×32 synchronous-read RAM `regs_a`/`regs_b` with registered read addresses, 8-bit `valid_mask`, `vld1_q`/`vld2_q`, `sim_regs` for MLAB/BRAM inference and next-cycle EX1 write-through). Added `DATAPATH_RESET : boolean := true` on `id_ex1_reg`, `ex1_ex2_reg`, `ex2_mem_reg`, `mem_wb_reg` (`false` in `processor.vhd`: `clr`/`flush` resets only `valid_r`, relying on D-03 valid gating). |
+| D-22 | Leaf-unit FPGA area optimizations                     | Internal `pc_unit.pc_reg` and `sp_unit.sp_reg` narrowed to 12 bits (modulo-4096 wrap, zero-extended to 32-bit outputs); `ccr_unit` narrowed to 3-bit `ccr_reg`/`saved_ccr_reg` (zero-extended to 4-bit); `dec_sel` merged 32-bit Inst Hold + 16-bit Word-1 Reg into two 16-bit regs (`hi_reg`, `lo_reg`, 32 FFs); `alu` implemented via a shared 33-bit carry chain and unified 33-bit bit-reversed 3-stage radix barrel shifter (bit-exact); `hazard_unit.id_flush` dropped redundant `(wait_imm and (not eff_valid))` term. |
+| D-23 | `processor.vhd` top-level FF pruning & stage folding  | `u_irfsm.hw_int_en <= '0'` (`hw_int_eff` removed); `u_ram.wdata <= e2m_res` (`e2m_wdata` open, `wdata_in => ZERO32`); `u_decsel` leaves `rdst`/`two_word` open; `u_cflush.flush <= '0'` with `valid_in <= id_valid_post`; `u_idex` stores 17-bit immediate, ties `a_in`/`b_in` to `ZERO32` (uses `u_rf` `SYNC_READ => true`), forces LDD to `ALU_ADD`, prunes `M_HINT`, `W_M2R` (reconstructed as `m_ctrl(M_RD) and wb_ctrl(W_REGW)` and restored in `mwb_wb_ctrl_in`), and 8 reconstructible EX2 ctrl bits; `u_ex1` folds SrcB and PC_ret/WData muxes (`idex_b_or_imm`, `ex1_alt_in`, `ex1_insel_eff`); `u_e1e2` stores folded 12-bit EA/imm (`ex1_addr_or_imm`), ties `b_fwd_in`/`pc_ret_in` to `ZERO32`; `u_ex2` reconstructs `ex2_ctrl_to_ex2` with `X2_EASEL => '1'`; `u_e2m` latches `ex2_res_in => wdata`. |
 
 _End of specification._

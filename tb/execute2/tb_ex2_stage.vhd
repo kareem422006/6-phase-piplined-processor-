@@ -18,11 +18,15 @@ architecture tb of tb_ex2_stage is
   signal e1e2_n        : std_logic                     := '0';
   signal e1e2_c        : std_logic                     := '0';
   signal e1e2_valid    : std_logic                     := '0';
-  signal e1e2_ex2_ctrl : std_logic_vector(15 downto 0) := (others => '0');
-  signal rti_en        : std_logic                     := '0';
-  signal taken         : std_logic;
-  signal br_target     : std_logic_vector(11 downto 0);
-  signal mem_addr      : std_logic_vector(11 downto 0);
+  signal e1e2_ex2_ctrl    : std_logic_vector(15 downto 0) := (others => '0');
+  signal rti_en           : std_logic                     := '0';
+  signal e1e2_pred_taken  : std_logic                     := '0';
+  signal e1e2_pred_target : std_logic_vector(11 downto 0) := (others => '0');
+  signal taken            : std_logic;
+  signal br_target        : std_logic_vector(11 downto 0);
+  signal mispredict       : std_logic;
+  signal redirect_pc      : std_logic_vector(11 downto 0);
+  signal mem_addr         : std_logic_vector(11 downto 0);
   signal wdata         : std_logic_vector(31 downto 0);
   signal ccr           : std_logic_vector(3 downto 0);
   signal sp            : std_logic_vector(31 downto 0);
@@ -42,11 +46,15 @@ begin
       e1e2_n        => e1e2_n,
       e1e2_c        => e1e2_c,
       e1e2_valid    => e1e2_valid,
-      e1e2_ex2_ctrl => e1e2_ex2_ctrl,
-      rti_en        => rti_en,
-      taken         => taken,
-      br_target     => br_target,
-      mem_addr      => mem_addr,
+      e1e2_ex2_ctrl    => e1e2_ex2_ctrl,
+      rti_en           => rti_en,
+      e1e2_pred_taken  => e1e2_pred_taken,
+      e1e2_pred_target => e1e2_pred_target,
+      taken            => taken,
+      br_target        => br_target,
+      mispredict       => mispredict,
+      redirect_pc      => redirect_pc,
+      mem_addr         => mem_addr,
       wdata         => wdata,
       ccr           => ccr,
       sp            => sp
@@ -163,6 +171,26 @@ begin
     e1e2_ex2_ctrl <= x"0050"; -- STD: EASEL=1, ASRC=01
     wait for 1 ns;
     check(mem_addr = x"208", "T05 STD EA failed");
+
+    -- T07: Predicted-taken JZ clears Z with mispredict='0'; mispredicted-taken JZ redirects to e1e2_pc_ret
+    e1e2_z <= '1'; e1e2_n <= '0'; e1e2_c <= '0';
+    e1e2_ex2_ctrl <= x"1800"; -- set Z=1
+    wait until rising_edge(clk);
+    wait until falling_edge(clk);
+    e1e2_ex2_ctrl <= x"8200"; -- JZ
+    e1e2_imm32 <= x"00000150";
+    e1e2_pc_ret <= x"00000022";
+    e1e2_pred_taken <= '1';
+    e1e2_pred_target <= x"150";
+    wait for 1 ns;
+    check(taken = '1' and mispredict = '0', "T07 correctly predicted JZ should have mispredict=0");
+    wait until rising_edge(clk);
+    wait for 1 ns;
+    check(ccr(0) = '0', "T07 correctly predicted JZ did not clear Z");
+    -- Now Z=0 while pred_taken='1' -> mispredict to fall-through 0x022
+    wait for 1 ns;
+    check(taken = '0' and mispredict = '1' and redirect_pc = x"022",
+          "T07 mispredicted-taken JZ should redirect to 0x022");
 
     if errors = 0 then
       report "TB_RESULT ex2_stage PASS" severity note;

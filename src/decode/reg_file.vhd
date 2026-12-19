@@ -56,6 +56,7 @@ begin
     signal valid_mask : std_logic_vector(7 downto 0) := (others => '0');
     signal vld1_q     : std_logic                    := '0';
     signal vld2_q     : std_logic                    := '0';
+    signal sim_regs   : rf_t := (others => (others => '0'));
   begin
     p_ram_a: process (clk)
     begin
@@ -107,5 +108,9 @@ begin
 
     rd1 <= qa_raw when vld1_q = '1' else (others => '0');
     rd2 <= qb_raw when vld2_q = '1' else (others => '0');
+
+    g_sim_regs: for i in 0 to 7 generate
+      sim_regs(i) <= regs_a(i) when valid_mask(i) = '1' else (others => '0');
+    end generate;
   end generate;
 end architecture;

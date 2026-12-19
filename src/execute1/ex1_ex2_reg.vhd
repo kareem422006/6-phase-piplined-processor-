@@ -21,9 +21,11 @@ entity ex1_ex2_reg is
     int_idx_in    : in  std_logic;
     valid_in      : in  std_logic;
     ex2_ctrl_in   : in  std_logic_vector(15 downto 0);
-    m_ctrl_in     : in  std_logic_vector(3 downto 0);
-    wb_ctrl_in    : in  std_logic_vector(4 downto 0);
-    e1e2_res      : out std_logic_vector(31 downto 0);
+    m_ctrl_in        : in  std_logic_vector(3 downto 0);
+    wb_ctrl_in       : in  std_logic_vector(4 downto 0);
+    pred_taken_in    : in  std_logic := '0';
+    pred_target_in   : in  std_logic_vector(11 downto 0) := (others => '0');
+    e1e2_res         : out std_logic_vector(31 downto 0);
     e1e2_b_fwd    : out std_logic_vector(31 downto 0);
     e1e2_imm32    : out std_logic_vector(31 downto 0);
     e1e2_pc_ret   : out std_logic_vector(31 downto 0);
@@ -34,8 +36,10 @@ entity ex1_ex2_reg is
     e1e2_int_idx  : out std_logic;
     e1e2_valid    : out std_logic;
     e1e2_ex2_ctrl : out std_logic_vector(15 downto 0);
-    e1e2_m_ctrl   : out std_logic_vector(3 downto 0);
-    e1e2_wb_ctrl  : out std_logic_vector(4 downto 0)
+    e1e2_m_ctrl      : out std_logic_vector(3 downto 0);
+    e1e2_wb_ctrl     : out std_logic_vector(4 downto 0);
+    e1e2_pred_taken  : out std_logic;
+    e1e2_pred_target : out std_logic_vector(11 downto 0)
   );
 end entity;
 
@@ -51,8 +55,10 @@ architecture rtl of ex1_ex2_reg is
   signal int_idx_r  : std_logic                     := '0';
   signal valid_r    : std_logic                     := '0';
   signal ex2_ctrl_r : std_logic_vector(15 downto 0) := (others => '0');
-  signal m_ctrl_r   : std_logic_vector(3 downto 0)  := (others => '0');
-  signal wb_ctrl_r  : std_logic_vector(4 downto 0)  := (others => '0');
+  signal m_ctrl_r      : std_logic_vector(3 downto 0)  := (others => '0');
+  signal wb_ctrl_r     : std_logic_vector(4 downto 0)  := (others => '0');
+  signal pred_taken_r  : std_logic                     := '0';
+  signal pred_target_r : std_logic_vector(11 downto 0) := (others => '0');
 begin
   p_reg: process (clk)
   begin
@@ -70,22 +76,26 @@ begin
           int_idx_r  <= '0';
           valid_r    <= '0';
           ex2_ctrl_r <= (others => '0');
-          m_ctrl_r   <= (others => '0');
-          wb_ctrl_r  <= (others => '0');
+          m_ctrl_r      <= (others => '0');
+          wb_ctrl_r     <= (others => '0');
+          pred_taken_r  <= '0';
+          pred_target_r <= (others => '0');
         else
-          res_r      <= ex1_res_in;
-          b_fwd_r    <= b_fwd_in;
-          imm32_r    <= imm32_in;
-          pc_ret_r   <= pc_ret_in;
-          z_r        <= z_in;
-          n_r        <= n_in;
-          c_r        <= c_in;
-          rd_r       <= rd_in;
-          int_idx_r  <= int_idx_in;
-          valid_r    <= valid_in;
-          ex2_ctrl_r <= ex2_ctrl_in;
-          m_ctrl_r   <= m_ctrl_in;
-          wb_ctrl_r  <= wb_ctrl_in;
+          res_r         <= ex1_res_in;
+          b_fwd_r       <= b_fwd_in;
+          imm32_r       <= imm32_in;
+          pc_ret_r      <= pc_ret_in;
+          z_r           <= z_in;
+          n_r           <= n_in;
+          c_r           <= c_in;
+          rd_r          <= rd_in;
+          int_idx_r     <= int_idx_in;
+          valid_r       <= valid_in;
+          ex2_ctrl_r    <= ex2_ctrl_in;
+          m_ctrl_r      <= m_ctrl_in;
+          wb_ctrl_r     <= wb_ctrl_in;
+          pred_taken_r  <= pred_taken_in;
+          pred_target_r <= pred_target_in;
         end if;
       else
         if clr = '1' or flush = '1' then
@@ -93,18 +103,20 @@ begin
         else
           valid_r <= valid_in;
         end if;
-        res_r      <= ex1_res_in;
-        b_fwd_r    <= b_fwd_in;
-        imm32_r    <= imm32_in;
-        pc_ret_r   <= pc_ret_in;
-        z_r        <= z_in;
-        n_r        <= n_in;
-        c_r        <= c_in;
-        rd_r       <= rd_in;
-        int_idx_r  <= int_idx_in;
-        ex2_ctrl_r <= ex2_ctrl_in;
-        m_ctrl_r   <= m_ctrl_in;
-        wb_ctrl_r  <= wb_ctrl_in;
+        res_r         <= ex1_res_in;
+        b_fwd_r       <= b_fwd_in;
+        imm32_r       <= imm32_in;
+        pc_ret_r      <= pc_ret_in;
+        z_r           <= z_in;
+        n_r           <= n_in;
+        c_r           <= c_in;
+        rd_r          <= rd_in;
+        int_idx_r     <= int_idx_in;
+        ex2_ctrl_r    <= ex2_ctrl_in;
+        m_ctrl_r      <= m_ctrl_in;
+        wb_ctrl_r     <= wb_ctrl_in;
+        pred_taken_r  <= pred_taken_in;
+        pred_target_r <= pred_target_in;
       end if;
     end if;
   end process;
@@ -120,6 +132,8 @@ begin
   e1e2_int_idx  <= int_idx_r;
   e1e2_valid    <= valid_r;
   e1e2_ex2_ctrl <= ex2_ctrl_r;
-  e1e2_m_ctrl   <= m_ctrl_r;
-  e1e2_wb_ctrl  <= wb_ctrl_r;
+  e1e2_m_ctrl      <= m_ctrl_r;
+  e1e2_wb_ctrl     <= wb_ctrl_r;
+  e1e2_pred_taken  <= pred_taken_r;
+  e1e2_pred_target <= pred_target_r;
 end architecture;

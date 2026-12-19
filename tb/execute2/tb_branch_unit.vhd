@@ -10,9 +10,15 @@ architecture tb of tb_branch_unit is
   signal br_en       : std_logic                    := '0';
   signal br_type     : std_logic_vector(1 downto 0) := "00";
   signal clr_flg     : std_logic                    := '0';
-  signal ccr         : std_logic_vector(3 downto 0) := "0000";
+  signal ccr         : std_logic_vector(3 downto 0)  := "0000";
+  signal pred_taken  : std_logic                     := '0';
+  signal pred_target : std_logic_vector(11 downto 0) := (others => '0');
+  signal br_target   : std_logic_vector(11 downto 0) := (others => '0');
+  signal pc_fallthru : std_logic_vector(11 downto 0) := (others => '0');
   signal taken       : std_logic;
   signal clr_flg_eff : std_logic;
+  signal mispredict  : std_logic;
+  signal redirect_pc : std_logic_vector(11 downto 0);
 begin
   dut: entity work.branch_unit
     port map (
@@ -21,8 +27,14 @@ begin
       br_type     => br_type,
       clr_flg     => clr_flg,
       ccr         => ccr,
+      pred_taken  => pred_taken,
+      pred_target => pred_target,
+      br_target   => br_target,
+      pc_fallthru => pc_fallthru,
       taken       => taken,
-      clr_flg_eff => clr_flg_eff
+      clr_flg_eff => clr_flg_eff,
+      mispredict  => mispredict,
+      redirect_pc => redirect_pc
     );
 
   p_stim: process
@@ -87,6 +99,49 @@ begin
     br_en <= '0';
     wait for 1 ns;
     check(taken = '0' and clr_flg_eff = '0', "T03 br_en='0' did not force 0");
+
+    -- T04: Dynamic prediction mispredict & redirect_pc checks
+    valid <= '1';
+    br_en <= '1';
+    br_type <= "00";
+    clr_flg <= '1';
+    br_target <= x"200";
+    pc_fallthru <= x"022";
+
+    -- NT -> NT (correct)
+    ccr <= "0000"; pred_taken <= '0'; pred_target <= x"200";
+    wait for 1 ns;
+    check(taken = '0' and mispredict = '0', "T04 NT->NT failed");
+
+    -- NT -> T (mispredict -> br_target)
+    ccr <= "0001"; pred_taken <= '0'; pred_target <= x"200";
+    wait for 1 ns;
+    check(taken = '1' and mispredict = '1' and redirect_pc = x"200" and clr_flg_eff = '1', "T04 NT->T failed");
+
+    -- T -> T target match (correct, clr_flg_eff MUST still be '1'!)
+    ccr <= "0001"; pred_taken <= '1'; pred_target <= x"200";
+    wait for 1 ns;
+    check(taken = '1' and mispredict = '0' and clr_flg_eff = '1', "T04 T->T match failed");
+
+    -- T -> T target mismatch (mispredict -> br_target)
+    ccr <= "0001"; pred_taken <= '1'; pred_target <= x"300";
+    wait for 1 ns;
+    check(taken = '1' and mispredict = '1' and redirect_pc = x"200", "T04 T->T mismatch failed");
+
+    -- T -> NT (mispredict -> pc_fallthru)
+    ccr <= "0000"; pred_taken <= '1'; pred_target <= x"200";
+    wait for 1 ns;
+    check(taken = '0' and mispredict = '1' and redirect_pc = x"022" and clr_flg_eff = '0', "T04 T->NT failed");
+
+    -- False hit on non-branch (br_en='0', pred_taken='1' -> mispredict to pc_fallthru)
+    br_en <= '0'; pred_taken <= '1';
+    wait for 1 ns;
+    check(taken = '0' and mispredict = '1' and redirect_pc = x"022", "T04 false hit on non-branch failed");
+
+    -- valid='0' forces mispredict='0'
+    valid <= '0'; pred_taken <= '1';
+    wait for 1 ns;
+    check(mispredict = '0', "T04 valid='0' must force mispredict='0'");
 
     if errors = 0 then
       report "TB_RESULT branch_unit PASS" severity note;

@@ -16,6 +16,8 @@ architecture tb of tb_pc_unit is
   signal load_q       : std_logic                     := '0';
   signal q_addr       : std_logic_vector(11 downto 0) := (others => '0');
   signal hwint_pcsave : std_logic                     := '0';
+  signal pred_taken   : std_logic                     := '0';
+  signal pred_target  : std_logic_vector(11 downto 0) := (others => '0');
   signal pc           : std_logic_vector(31 downto 0);
   signal pc_ret       : std_logic_vector(31 downto 0);
   signal done         : boolean                       := false;
@@ -32,6 +34,8 @@ begin
       load_q       => load_q,
       q_addr       => q_addr,
       hwint_pcsave => hwint_pcsave,
+      pred_taken   => pred_taken,
+      pred_target  => pred_target,
       pc           => pc,
       pc_ret       => pc_ret
     );
@@ -121,6 +125,37 @@ begin
     hwint_pcsave <= '1';
     wait for 1 ns;
     check(pc_ret = x"00000001", "T07 hwint_pcsave=1 should output PC");
+
+    -- T08: pred_taken='1' redirects PC when pc_en='1', keeps pc_ret = PC+1
+    wait until falling_edge(clk);
+    hwint_pcsave <= '0';
+    pc_en <= '1';
+    pred_taken <= '1';
+    pred_target <= x"055";
+    wait for 1 ns;
+    check(pc_ret = x"00000002", "T08 pc_ret must stay PC+1 when pred_taken='1'");
+    wait until rising_edge(clk);
+    wait for 1 ns;
+    check(pc = x"00000055", "T08 pred_taken='1' with pc_en='1' did not redirect PC");
+
+    -- T09: pred_taken='1' blocked when pc_en='0'
+    wait until falling_edge(clk);
+    pc_en <= '0';
+    pred_target <= x"077";
+    wait until rising_edge(clk);
+    wait for 1 ns;
+    check(pc = x"00000055", "T09 pred_taken='1' must be blocked when pc_en='0'");
+
+    -- T10: EX2 recovery (taken='1') beats pred_taken='1'
+    wait until falling_edge(clk);
+    pc_en <= '1';
+    pred_taken <= '1';
+    pred_target <= x"088";
+    taken <= '1';
+    br_target <= x"099";
+    wait until rising_edge(clk);
+    wait for 1 ns;
+    check(pc = x"00000099", "T10 taken='1' did not override pred_taken='1'");
 
     if errors = 0 then
       report "TB_RESULT pc_unit PASS" severity note;

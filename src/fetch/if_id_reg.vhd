@@ -3,34 +3,55 @@ library ieee;
   use work.proc_pkg.all;
 
 entity if_id_reg is
+  generic (
+    DATAPATH_RESET : boolean := true
+  );
   port (
-    clk         : in  std_logic;
-    clr         : in  std_logic;
-    flush       : in  std_logic;
-    en          : in  std_logic;
-    pc_save_en  : in  std_logic;
-    pc_ret_in   : in  std_logic_vector(31 downto 0);
-    valid_in    : in  std_logic;
-    ifid_pc_ret : out std_logic_vector(31 downto 0);
-    ifid_valid  : out std_logic
+    clk              : in  std_logic;
+    clr              : in  std_logic;
+    flush            : in  std_logic;
+    en               : in  std_logic;
+    pc_save_en       : in  std_logic;
+    pc_ret_in        : in  std_logic_vector(31 downto 0);
+    valid_in         : in  std_logic;
+    pred_taken_in    : in  std_logic := '0';
+    pred_target_in   : in  std_logic_vector(11 downto 0) := (others => '0');
+    ifid_pc_ret      : out std_logic_vector(31 downto 0);
+    ifid_valid       : out std_logic;
+    ifid_pred_taken  : out std_logic;
+    ifid_pred_target : out std_logic_vector(11 downto 0)
   );
 end entity;
 
 architecture rtl of if_id_reg is
-  signal pc_ret_reg : std_logic_vector(31 downto 0) := (others => '0');
-  signal valid_reg  : std_logic                     := '0';
+  signal pc_ret_reg      : std_logic_vector(31 downto 0) := (others => '0');
+  signal valid_reg       : std_logic                     := '0';
+  signal pred_taken_reg  : std_logic                     := '0';
+  signal pred_target_reg : std_logic_vector(11 downto 0) := (others => '0');
 begin
   p_reg: process (clk)
   begin
     if rising_edge(clk) then
       if clr = '1' then
-        pc_ret_reg <= (others => '0');
-        valid_reg <= '0';
+        valid_reg      <= '0';
+        pred_taken_reg <= '0';
+        if DATAPATH_RESET then
+          pc_ret_reg      <= (others => '0');
+          pred_target_reg <= (others => '0');
+        end if;
       else
         if flush = '1' then
           valid_reg <= '0';
+          if en = '1' then
+            pred_taken_reg <= '0';
+          end if;
         elsif en = '1' then
-          valid_reg <= valid_in;
+          valid_reg      <= valid_in;
+          pred_taken_reg <= pred_taken_in;
+        end if;
+
+        if en = '1' then
+          pred_target_reg <= pred_target_in;
         end if;
 
         if en = '1' or pc_save_en = '1' then
@@ -40,6 +61,8 @@ begin
     end if;
   end process;
 
-  ifid_pc_ret <= pc_ret_reg;
-  ifid_valid  <= valid_reg;
+  ifid_pc_ret      <= pc_ret_reg;
+  ifid_valid       <= valid_reg;
+  ifid_pred_taken  <= pred_taken_reg;
+  ifid_pred_target <= pred_target_reg;
 end architecture;

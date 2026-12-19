@@ -16,6 +16,7 @@ architecture tb of tb_processor is
   constant MAX_CYCLES : natural := 10000;
   constant MAX_OUTS   : natural := 256;
   constant MAX_INTRS  : natural := 16;
+  constant MAX_IN_AT  : natural := 16;
 
   type slv32_arr_t is array (0 to MAX_OUTS - 1) of std_logic_vector(31 downto 0);
   type nat_arr_t is array (0 to MAX_INTRS - 1) of integer;
@@ -63,6 +64,9 @@ begin
     variable v_int2  : integer;
 
     variable exp_in_port : std_logic_vector(31 downto 0) := (others => '0');
+    variable in_at_cycles : nat_arr_t                    := (others => - 1);
+    variable in_at_vals   : slv32_arr_t                  := (others => (others => '0'));
+    variable n_in_at      : natural                      := 0;
     variable intr_cycles : nat_arr_t                     := (others => - 1);
     variable n_intrs     : natural                       := 0;
     variable has_rst     : boolean                       := false;
@@ -219,6 +223,14 @@ begin
       elsif kw(1 to kw_len) = "IN_PORT" then
         hexread(l, v_hex32);
         exp_in_port := v_hex32;
+      elsif kw(1 to kw_len) = "IN_AT" then
+        read(l, v_int1);
+        hexread(l, v_hex32);
+        if n_in_at < MAX_IN_AT then
+          in_at_cycles(n_in_at) := v_int1;
+          in_at_vals(n_in_at)   := v_hex32;
+          n_in_at := n_in_at + 1;
+        end if;
       elsif kw(1 to kw_len) = "INTR" then
         read(l, v_int1);
         read(l, v_int2);
@@ -272,6 +284,13 @@ begin
     rst_cnt := 0;
 
     while cyc < MAX_CYCLES loop
+      -- Drive timed in_port events on falling edge
+      for i in 0 to n_in_at - 1 loop
+        if integer(cyc) = in_at_cycles(i) then
+          in_port <= in_at_vals(i);
+        end if;
+      end loop;
+
       -- Drive intr / rst on falling edge
       intr <= '0';
       for i in 0 to n_intrs - 1 loop

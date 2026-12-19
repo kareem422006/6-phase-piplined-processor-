@@ -24,10 +24,12 @@ architecture tb of tb_id_ex1_reg is
   signal valid_in    : std_logic                     := '0';
   signal ex1_ctrl_in : std_logic_vector(6 downto 0)  := (others => '0');
   signal ex2_ctrl_in : std_logic_vector(15 downto 0) := (others => '0');
-  signal m_ctrl_in   : std_logic_vector(3 downto 0)  := (others => '0');
-  signal wb_ctrl_in  : std_logic_vector(4 downto 0)  := (others => '0');
+  signal m_ctrl_in      : std_logic_vector(3 downto 0)  := (others => '0');
+  signal wb_ctrl_in     : std_logic_vector(4 downto 0)  := (others => '0');
+  signal pred_taken_in  : std_logic                     := '0';
+  signal pred_target_in : std_logic_vector(11 downto 0) := (others => '0');
 
-  signal idex_a        : std_logic_vector(31 downto 0);
+  signal idex_a           : std_logic_vector(31 downto 0);
   signal idex_b        : std_logic_vector(31 downto 0);
   signal idex_imm32    : std_logic_vector(31 downto 0);
   signal idex_pc_ret   : std_logic_vector(31 downto 0);
@@ -40,9 +42,11 @@ architecture tb of tb_id_ex1_reg is
   signal idex_valid    : std_logic;
   signal idex_ex1_ctrl : std_logic_vector(6 downto 0);
   signal idex_ex2_ctrl : std_logic_vector(15 downto 0);
-  signal idex_m_ctrl   : std_logic_vector(3 downto 0);
-  signal idex_wb_ctrl  : std_logic_vector(4 downto 0);
-  signal done          : boolean := false;
+  signal idex_m_ctrl      : std_logic_vector(3 downto 0);
+  signal idex_wb_ctrl     : std_logic_vector(4 downto 0);
+  signal idex_pred_taken  : std_logic;
+  signal idex_pred_target : std_logic_vector(11 downto 0);
+  signal done             : boolean := false;
 begin
   clk <= not clk after CLK_PERIOD / 2 when not done else '0';
 
@@ -64,9 +68,11 @@ begin
       valid_in      => valid_in,
       ex1_ctrl_in   => ex1_ctrl_in,
       ex2_ctrl_in   => ex2_ctrl_in,
-      m_ctrl_in     => m_ctrl_in,
-      wb_ctrl_in    => wb_ctrl_in,
-      idex_a        => idex_a,
+      m_ctrl_in        => m_ctrl_in,
+      wb_ctrl_in       => wb_ctrl_in,
+      pred_taken_in    => pred_taken_in,
+      pred_target_in   => pred_target_in,
+      idex_a           => idex_a,
       idex_b        => idex_b,
       idex_imm32    => idex_imm32,
       idex_pc_ret   => idex_pc_ret,
@@ -79,8 +85,10 @@ begin
       idex_valid    => idex_valid,
       idex_ex1_ctrl => idex_ex1_ctrl,
       idex_ex2_ctrl => idex_ex2_ctrl,
-      idex_m_ctrl   => idex_m_ctrl,
-      idex_wb_ctrl  => idex_wb_ctrl
+      idex_m_ctrl      => idex_m_ctrl,
+      idex_wb_ctrl     => idex_wb_ctrl,
+      idex_pred_taken  => idex_pred_taken,
+      idex_pred_target => idex_pred_target
     );
 
   p_stim: process
@@ -113,9 +121,11 @@ begin
     ex2_ctrl_in <= x"A55A";
     m_ctrl_in <= "1001";
     wb_ctrl_in <= "10110";
+    pred_taken_in <= '1';
+    pred_target_in <= x"2B4";
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(idex_a = x"11111111" and idex_b = x"22222222" and idex_imm32 = x"33333333" and idex_pc_ret = x"44444444" and idex_rsrc1 = "001" and idex_rsrc2 = "010" and idex_rd = "011" and idex_uses_rs1 = '1' and idex_uses_rs2 = '1' and idex_int_idx = '1' and idex_valid = '1' and idex_ex1_ctrl = "1010101" and idex_ex2_ctrl = x"A55A" and idex_m_ctrl = "1001" and idex_wb_ctrl = "10110",
+    check(idex_a = x"11111111" and idex_b = x"22222222" and idex_imm32 = x"33333333" and idex_pc_ret = x"44444444" and idex_rsrc1 = "001" and idex_rsrc2 = "010" and idex_rd = "011" and idex_uses_rs1 = '1' and idex_uses_rs2 = '1' and idex_int_idx = '1' and idex_valid = '1' and idex_ex1_ctrl = "1010101" and idex_ex2_ctrl = x"A55A" and idex_m_ctrl = "1001" and idex_wb_ctrl = "10110" and idex_pred_taken = '1' and idex_pred_target = x"2B4",
           "T01 normal latch failed");
 
     -- T02: flush='1' zeroes all outputs next edge
@@ -123,7 +133,7 @@ begin
     flush <= '1';
     wait until rising_edge(clk);
     wait for 1 ns;
-    check(idex_a = x"00000000" and idex_b = x"00000000" and idex_imm32 = x"00000000" and idex_pc_ret = x"00000000" and idex_rsrc1 = "000" and idex_rsrc2 = "000" and idex_rd = "000" and idex_uses_rs1 = '0' and idex_uses_rs2 = '0' and idex_int_idx = '0' and idex_valid = '0' and idex_ex1_ctrl = "0000000" and idex_ex2_ctrl = x"0000" and idex_m_ctrl = "0000" and idex_wb_ctrl = "00000",
+    check(idex_a = x"00000000" and idex_b = x"00000000" and idex_imm32 = x"00000000" and idex_pc_ret = x"00000000" and idex_rsrc1 = "000" and idex_rsrc2 = "000" and idex_rd = "000" and idex_uses_rs1 = '0' and idex_uses_rs2 = '0' and idex_int_idx = '0' and idex_valid = '0' and idex_ex1_ctrl = "0000000" and idex_ex2_ctrl = x"0000" and idex_m_ctrl = "0000" and idex_wb_ctrl = "00000" and idex_pred_taken = '0' and idex_pred_target = x"000",
           "T02 flush='1' did not zero all outputs");
 
     -- T03: Latch non-zero again, then clr='1' zeroes all outputs next edge

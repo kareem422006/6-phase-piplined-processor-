@@ -21,6 +21,7 @@ src/control/swap_sequencer.vhd
 src/control/int_reset_fsm.vhd
 src/control/vector_gen.vhd
 src/control/fwd_unit.vhd
+src/control/branch_predictor.vhd
 src/execute1/alu_ctrl.vhd
 src/execute1/alu.vhd
 src/execute1/ex1_ex2_reg.vhd
@@ -56,6 +57,7 @@ tb/control/tb_swap_sequencer.vhd
 tb/control/tb_int_reset_fsm.vhd
 tb/control/tb_vector_gen.vhd
 tb/control/tb_fwd_unit.vhd
+tb/control/tb_branch_predictor.vhd
 tb/execute1/tb_alu_ctrl.vhd
 tb/execute1/tb_alu.vhd
 tb/execute1/tb_ex1_ex2_reg.vhd

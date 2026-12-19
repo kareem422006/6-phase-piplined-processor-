@@ -13,6 +13,8 @@ entity pc_unit is
     load_q       : in  std_logic;
     q_addr       : in  std_logic_vector(11 downto 0);
     hwint_pcsave : in  std_logic;
+    pred_taken   : in  std_logic := '0';
+    pred_target  : in  std_logic_vector(11 downto 0) := (others => '0');
     pc           : out std_logic_vector(31 downto 0);
     pc_ret       : out std_logic_vector(31 downto 0)
   );
@@ -38,7 +40,11 @@ begin
       elsif taken = '1' then
         pc_reg <= br_target;
       elsif pc_en = '1' then
-        pc_reg <= pc_plus_1;
+        if pred_taken = '1' then
+          pc_reg <= pred_target;
+        else
+          pc_reg <= pc_plus_1;
+        end if;
       end if;
     end if;
   end process;

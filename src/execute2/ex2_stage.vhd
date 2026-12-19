@@ -14,11 +14,15 @@ entity ex2_stage is
     e1e2_n        : in  std_logic;
     e1e2_c        : in  std_logic;
     e1e2_valid    : in  std_logic;
-    e1e2_ex2_ctrl : in  std_logic_vector(15 downto 0);
-    rti_en        : in  std_logic;
-    taken         : out std_logic;
-    br_target     : out std_logic_vector(11 downto 0);
-    mem_addr      : out std_logic_vector(11 downto 0);
+    e1e2_ex2_ctrl    : in  std_logic_vector(15 downto 0);
+    rti_en           : in  std_logic;
+    e1e2_pred_taken  : in  std_logic := '0';
+    e1e2_pred_target : in  std_logic_vector(11 downto 0) := (others => '0');
+    taken            : out std_logic;
+    br_target        : out std_logic_vector(11 downto 0);
+    mispredict       : out std_logic;
+    redirect_pc      : out std_logic_vector(11 downto 0);
+    mem_addr         : out std_logic_vector(11 downto 0);
     wdata         : out std_logic_vector(31 downto 0);
     ccr           : out std_logic_vector(3 downto 0);
     sp            : out std_logic_vector(31 downto 0)
@@ -48,8 +52,14 @@ begin
       br_type     => e1e2_ex2_ctrl(X2_BRT_H downto X2_BRT_L),
       clr_flg     => e1e2_ex2_ctrl(X2_CLRF),
       ccr         => ccr_s,
+      pred_taken  => e1e2_pred_taken,
+      pred_target => e1e2_pred_target,
+      br_target   => e1e2_imm32(11 downto 0),
+      pc_fallthru => e1e2_pc_ret(11 downto 0),
       taken       => taken,
-      clr_flg_eff => clr_flg_eff
+      clr_flg_eff => clr_flg_eff,
+      mispredict  => mispredict,
+      redirect_pc => redirect_pc
     );
 
   u_ccr: entity work.ccr_unit
