@@ -6,8 +6,9 @@ library ieee;
 
 entity tb_processor is
   generic (
-    PROG_MEM : string := "asm/mem/P01_alu_basic.mem";
-    PROG_EXP : string := "asm/exp/P01_alu_basic.exp"
+    PROG_MEM          : string  := "asm/mem/P01_alu_basic.mem";
+    PROG_EXP          : string  := "asm/exp/P01_alu_basic.exp";
+    ENABLE_DYNAMIC_BP : boolean := false
   );
 end entity;
 
@@ -37,7 +38,8 @@ begin
 
   dut: entity work.processor
     generic map (
-      INIT_FILE => PROG_MEM
+      INIT_FILE         => PROG_MEM,
+      ENABLE_DYNAMIC_BP => ENABLE_DYNAMIC_BP
     )
     port map (
       clk        => clk,

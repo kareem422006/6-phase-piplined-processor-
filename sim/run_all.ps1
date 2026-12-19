@@ -6,6 +6,7 @@
 param(
   [ValidateSet('ghdl', 'modelsim')] [string] $Tool = 'ghdl',
   [ValidateSet('93', '08')] [string] $Std = '93',
+  [ValidateSet('false', 'true')] [string] $DynamicBp = 'false',
   [string] $WorkDir = ''
 )
 
@@ -80,9 +81,9 @@ Write-Host "=== [3/$totalSteps] tb_processor on all asm/mem/*.mem ==="
 foreach ($m in (Get-ChildItem 'asm/mem/*.mem' | Sort-Object Name)) {
   $base = $m.BaseName
   if ($Tool -eq 'ghdl') {
-    $gen = @("-gPROG_MEM=asm/mem/$base.mem", "-gPROG_EXP=asm/exp/$base.exp")
+    $gen = @("-gPROG_MEM=asm/mem/$base.mem", "-gPROG_EXP=asm/exp/$base.exp", "-gENABLE_DYNAMIC_BP=$DynamicBp")
   } else {
-    $gen = @("-gPROG_MEM=asm/mem/$base.mem", "-gPROG_EXP=asm/exp/$base.exp")
+    $gen = @("-gPROG_MEM=asm/mem/$base.mem", "-gPROG_EXP=asm/exp/$base.exp", "-gENABLE_DYNAMIC_BP=$DynamicBp")
   }
   $out = Run-Tb 'tb_processor' $gen
   $cyc = ''
@@ -93,7 +94,7 @@ foreach ($m in (Get-ChildItem 'asm/mem/*.mem' | Sort-Object Name)) {
 
 if ($Tool -eq 'ghdl') {
   Write-Host "=== [4/$totalSteps] GHDL synthesis check (processor, std $Std) ==="
-  $sout = (& ghdl --synth "--std=$Std" "--workdir=$WorkDir" processor 2>&1 | ForEach-Object { $_.ToString() }) -join "`n"
+  $sout = (& ghdl --synth "--std=$Std" "--workdir=$WorkDir" "-gENABLE_DYNAMIC_BP=$DynamicBp" processor 2>&1 | ForEach-Object { $_.ToString() }) -join "`n"
   if ($LASTEXITCODE -ne 0) {
     Write-Host "SYNTH FAIL"; Write-Host $sout; $fail++
   } else {

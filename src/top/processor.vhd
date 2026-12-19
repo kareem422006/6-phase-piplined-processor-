@@ -5,7 +5,8 @@ library ieee;
 
 entity processor is
   generic (
-    INIT_FILE : string := "NONE"
+    INIT_FILE         : string  := "NONE";
+    ENABLE_DYNAMIC_BP : boolean := false
   );
   port (
     clk        : in  std_logic;
@@ -193,12 +194,7 @@ architecture rtl of processor is
   signal bp_pred_target  : std_logic_vector(11 downto 0);
   signal if_pred_taken   : std_logic;
   signal ifid_pred_taken : std_logic;
-  signal bp_upd_en       : std_logic;
-  signal bp_upd_false_hit : std_logic;
-  signal bp_upd_pc       : std_logic_vector(11 downto 0);
-  signal ex1_upd_idx     : std_logic_vector(1 downto 0);
-  signal ex1_upd_pc      : std_logic_vector(11 downto 0);
-  signal e1e2_pred_hit   : std_logic;
+  signal e1e2_pc_ret_in  : std_logic_vector(11 downto 0);
 
   -- Group C: decode
   signal dec_opcode          : std_logic_vector(4 downto 0);
@@ -399,30 +395,52 @@ begin
     );
 
   if_pred_taken <= bp_pred_taken and pc_en;
-  ex1_upd_idx   <= std_logic_vector(unsigned(idex_pc_ret(1 downto 0)) - 1);
-  ex1_upd_pc    <= "0000000000" & ex1_upd_idx;
-  e1e2_pred_hit <= e1e2_pred_taken and e1e2_pred_tgt_match;
 
-  u_bp: entity work.branch_predictor
-    generic map (
-      IDX_W       => 2,
-      SYNC_LOOKUP => true
-    )
-    port map (
-      clk           => clk,
-      clr           => reset_clr,
-      fetch_pc      => pc,
-      fetch_next_pc => pc_next,
-      ex1_upd_pc    => ex1_upd_pc,
-      pred_taken    => bp_pred_taken,
-      pred_target   => bp_pred_target,
-      upd_en        => bp_upd_en,
-      upd_false_hit => bp_upd_false_hit,
-      upd_pc        => bp_upd_pc,
-      upd_taken     => taken,
-      upd_target    => br_target,
-      upd_pred_hit  => e1e2_pred_hit
-    );
+  g_bp_on: if ENABLE_DYNAMIC_BP generate
+    signal bp_upd_en        : std_logic;
+    signal bp_upd_false_hit : std_logic;
+    signal bp_upd_pc        : std_logic_vector(11 downto 0);
+    signal ex1_upd_idx      : std_logic_vector(1 downto 0);
+    signal ex1_upd_pc       : std_logic_vector(11 downto 0);
+    signal e1e2_pred_hit    : std_logic;
+  begin
+    ex1_upd_idx       <= std_logic_vector(unsigned(idex_pc_ret(1 downto 0)) - 1);
+    ex1_upd_pc        <= "0000000000" & ex1_upd_idx;
+    e1e2_pred_hit     <= e1e2_pred_taken and e1e2_pred_tgt_match;
+    bp_upd_en         <= e1e2_valid and e1e2_ex2_op(3);
+    bp_upd_false_hit  <= e1e2_valid and (not e1e2_ex2_op(3)) and e1e2_pred_taken;
+    bp_upd_pc         <= std_logic_vector(unsigned(e1e2_pc_ret) - 1);
+    id_pred_tgt_match <= '1' when (pc = dec_imm16(11 downto 0)) else '0';
+    e1e2_pc_ret_in    <= idex_pc_ret;
+
+    u_bp: entity work.branch_predictor
+      generic map (
+        IDX_W       => 2,
+        SYNC_LOOKUP => true
+      )
+      port map (
+        clk           => clk,
+        clr           => reset_clr,
+        fetch_pc      => pc,
+        fetch_next_pc => pc_next,
+        ex1_upd_pc    => ex1_upd_pc,
+        pred_taken    => bp_pred_taken,
+        pred_target   => bp_pred_target,
+        upd_en        => bp_upd_en,
+        upd_false_hit => bp_upd_false_hit,
+        upd_pc        => bp_upd_pc,
+        upd_taken     => taken,
+        upd_target    => br_target,
+        upd_pred_hit  => e1e2_pred_hit
+      );
+  end generate;
+
+  g_bp_off: if not ENABLE_DYNAMIC_BP generate
+    bp_pred_taken     <= '0';
+    bp_pred_target    <= (others => '0');
+    id_pred_tgt_match <= '0';
+    e1e2_pc_ret_in    <= (others => '0');
+  end generate;
 
   u_pc: entity work.pc_unit
     port map (
@@ -537,7 +555,6 @@ begin
   id_valid_post     <= id_valid_eff and (not id_flush);
   id_nofwd          <= (not hwint_inject) and is_swap and swap_state;
   id_pred_taken_eff <= ifid_pred_taken and (not hwint_inject);
-  id_pred_tgt_match <= '1' when (pc = dec_imm16(11 downto 0)) else '0';
 
   u_idex: entity work.id_ex1_reg
     generic map (
@@ -741,7 +758,7 @@ begin
       flush               => mispredict,
       ex1_res_in          => ex1_res,
       addr_imm_in         => ex1_addr_imm,
-      pc_ret_in           => idex_pc_ret,
+      pc_ret_in           => e1e2_pc_ret_in,
       z_in                => alu_z,
       n_in                => alu_n,
       c_in                => alu_c,
@@ -771,9 +788,6 @@ begin
   e1e2_m_rd        <= (not (e1e2_mw_op(2) and e1e2_mw_op(1))) and e1e2_mw_op(0);
   e1e2_reg_w       <= (not e1e2_mw_op(2)) and e1e2_mw_op(1);
   e1e2_m2r         <= e1e2_reg_w and e1e2_mw_op(0);
-  bp_upd_en        <= e1e2_valid and e1e2_ex2_op(3);
-  bp_upd_false_hit <= e1e2_valid and (not e1e2_ex2_op(3)) and e1e2_pred_taken;
-  bp_upd_pc        <= std_logic_vector(unsigned(e1e2_pc_ret) - 1);
 
   u_ex2: entity work.ex2_stage
     port map (
